@@ -15,7 +15,15 @@ window.ESTANTE_CONFIG = {
   //      appId: "1:1234567890:web:abc123"
   //    },
   //    Enquanto estiver null, o app funciona só no aparelho, sem login.
-  firebase: null,
+  firebase: {
+  apiKey: "AIzaSyAQ64rQJMKSLQSCqQ-ko18RpE4HCN3kF_E",
+  authDomain: "minha-estante-f3cd9.firebaseapp.com",
+  projectId: "minha-estante-f3cd9",
+  storageBucket: "minha-estante-f3cd9.firebasestorage.app",
+  messagingSenderId: "365756869753",
+  appId: "1:365756869753:web:d4324a846c45a838b538a8",
+  measurementId: "G-35B19ME0S5"
+},
 
   // 2) Chave da API do Google Books (opcional, mas melhora muito as buscas e as capas).
   //    Cole a chave entre as aspas.
