@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha estante</title>
+<meta name="description" content="Catálogo pessoal de livros, mangás e HQs, com leitura de código de barras e avaliação de estrelas ou bolas de fogo.">
+<meta name="theme-color" content="#43464d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estante">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4e5e8,#18191c);--card:light-dark(#f4f5f7,#24262a);--line:light-dark(#cfd1d6,#34373c);--ink:light-dark(#1d1f23,#ecedef);--soft:light-dark(#5d616a,#a3a7ae);--bar:light-dark(#43464d,#2e3136);--btn:light-dark(#555962,#4a4e56);--btn2:light-dark(#d3d5da,#33363b);--star:#e0a100;--fire:#e2531d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--btn);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:8px}
+.btn.alt{background:var(--btn2);color:var(--ink)}
+.btn.full{width:100%}
+.field{display:block;margin:0 0 14px}.field>span{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.field textarea{min-height:120px;resize:vertical}
+.note{font-size:13px;color:var(--soft)}
+.hide{display:none!important}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:60px;padding:env(safe-area-inset-top) 8px 0;background:var(--bar);color:#fff}
+header h1{margin:0;font-size:20px;font-weight:600}
+#menuBtn{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#fff;display:grid;place-items:center}
+#scrim{position:fixed;inset:0;background:#0007;z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,82vw);z-index:9;background:var(--bar);color:#fff;transform:translateX(-105%);transition:transform .22s;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+#drawer.on{transform:none}
+.who{display:flex;gap:12px;align-items:center;padding:4px 8px 20px;border-bottom:1px solid #ffffff22;margin-bottom:12px}
+.who b{display:block;font-size:17px}.who small{color:#c9ccd2}
+#drawer nav button{display:flex;gap:14px;align-items:center;width:100%;min-height:52px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:17px;text-align:left}
+#drawer nav button.cur{background:#ffffff1f;font-weight:600}
+.avatar{flex:none;width:52px;height:52px;border-radius:50%;background:#6b6f78 center/cover;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--bar);color:#fff;padding:12px 18px;border-radius:12px;z-index:30;max-width:90vw;box-shadow:0 6px 20px #0004;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.pad{padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.screen-h{font-size:26px;line-height:1.1;margin:6px 0 4px}
+.lead{color:var(--soft);margin:0 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.photoPick{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.photoPick .avatar{width:88px;height:88px;font-size:32px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tabs{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--btn2)}
+.tabs button{min-height:50px;border:0;background:transparent;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}
+.tabs button.cur{color:var(--ink);border-bottom-color:var(--bar)}
+.tabs small{font-weight:500}
+.list{list-style:none;margin:0;padding:8px 12px 100px}
+.item{display:flex;gap:14px;width:100%;padding:12px;margin:0 0 10px;border:0;border-radius:12px;background:var(--card);text-align:left}
+.cover{flex:none;width:64px;height:96px;border-radius:6px;background:#8a8e96;color:#fff;display:flex;align-items:flex-end;padding:6px;font-size:11px;font-weight:700;line-height:1.15;overflow:hidden;box-shadow:0 2px 6px #0003;position:relative}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover.big{width:120px;height:180px;font-size:15px;padding:10px}
+.item h3{margin:0;font-size:17px;line-height:1.25}
+.meta{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.rate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.score{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:16px}
+.score svg{width:18px;height:18px}
+.empty{text-align:center;padding:50px 20px;color:var(--soft)}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:60px;height:60px;border-radius:50%;border:0;background:var(--bar);color:#fff;font-size:32px;box-shadow:0 6px 18px #0005}
+.dtop{display:flex;gap:16px;margin-bottom:22px}
+.dtop h2{margin:0;font-size:22px;line-height:1.2}
+.rater{background:var(--card);border-radius:14px;padding:16px;margin-bottom:18px}
+.symbols{height:44px;display:flex;justify-content:center;align-items:center;gap:6px}
+.symbols svg{width:34px;height:34px}
+.rlabel{text-align:center;font-weight:600;margin:4px 0 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--fire),var(--line) 50%,var(--star))}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--fire),var(--line) 50%,var(--star))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--bar);border:3px solid #fff;box-shadow:0 2px 6px #0005}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--bar);border:3px solid #fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.btnrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:6px}
+.box{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px}
+.box h3{margin:0 0 4px;font-size:18px}
+.box p{margin:0 0 12px}
+.inline{display:flex;gap:8px}.inline input{flex:1;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.results{list-style:none;margin:12px 0 0;padding:0}
+.results button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.results .cover{width:44px;height:66px;font-size:9px;padding:4px}
+.status{margin-top:10px;font-size:14px;color:var(--soft)}
+.covbtns{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.covbtns .btn{font-size:15px;padding:0 12px}
+#scanner{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
+#scanner video{flex:1;width:100%;height:100%;object-fit:cover}
+#scanner .frame{position:absolute;left:10%;right:10%;top:35%;height:22%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 100vmax #0008}
+#scanner .bar{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px;background:linear-gradient(transparent,#000c)}
+#scanner p{color:#fff;text-align:center;margin:0 0 4px}
+#scanner .top{position:absolute;top:calc(12px + env(safe-area-inset-top));left:0;right:0;color:#fff;text-align:center;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header id="topbar" class="hide">
+  <button id="menuBtn" aria-label="Abrir menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <h1 id="title">Coleção</h1>
+</header>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Menu">
+  <div class="who"><div class="avatar" id="dAvatar"></div><div><b id="dName"></b><small id="dCount"></small></div></div>
+  <nav>
+    <button data-go="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Meu perfil</button>
+    <button data-go="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 4.5l2.9-.8 3.6 15.5-2.9.7z"/></svg>Minha coleção</button>
+    <button data-go="add"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M10 5v14M13 5v14M17 5v14M21 5v14" stroke-width="1.6"/></svg>Adicionar obra</button>
+  </nav>
+  <p class="note" style="margin-top:auto;color:#c9ccd2;padding:0 8px">Seus dados ficam guardados neste aparelho. Faça um backup em Meu perfil de vez em quando.</p>
+</aside>
+<main id="main" style="flex:1"><section style="padding:80px 24px;text-align:center"><p>Abrindo sua estante…</p></section></main>
+<div id="toast" role="status"></div>
+</div>
+
+<div id="scanner" class="hide" role="dialog" aria-label="Leitor de código de barras">
+  <video id="scanVideo" playsinline muted autoplay></video>
+  <div class="frame" aria-hidden="true"></div>
+  <div class="top">Aponte para o código de barras</div>
+  <div class="bar"><p id="scanMsg">Encaixe o código dentro do retângulo.</p><button class="btn alt" id="scanPhoto">Tirar foto em vez disso</button><button class="btn" id="scanClose">Cancelar</button></div>
+</div>
+
+<input type="file" id="fileCam" accept="image/*" capture="environment" class="hide">
+<input type="file" id="fileImg" accept="image/*" class="hide">
+<input type="file" id="fileJson" accept="application/json,.json" class="hide">
+
+<script>
+{
+const CATS=[["manga","Mangás"],["hq","HQs"],["livro","Livros"]];
+const CATN={manga:"Mangá",hq:"HQ",livro:"Livro"};
+const PREFS=["Mangás","HQs","Livros","Fantasia","Ficção científica","Romance","Terror","Mistério","Aventura","Ação","Comédia","Drama","Biografia","Não ficção","Poesia","Clássicos"];
+const STAR='<svg viewBox="0 0 24 24" fill="var(--star)"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const FIRE='<svg viewBox="0 0 24 24" fill="var(--fire)"><path d="M12.6 2c.4 3-1.2 4.6-2.6 6.2C8.6 9.8 7 11.4 7 14.2A5 5 0 0 0 12 19.5a5 5 0 0 0 5-5.3c0-1.7-.7-3-1.5-4-.1 1.2-.7 2.2-1.7 2.7.6-3.6-.6-7.7-1.2-10.9z"/><path d="M12 21.5c-2.4 0-4-1.5-4-3.4 0-1.6 1.1-2.6 2.2-3.6.2 1 .8 1.7 1.6 2 0-1.6.6-2.9 1.6-3.9.4 1.6 2.6 2.9 2.6 5.3 0 2.1-1.6 3.6-4 3.6z" fill="#ffb25b"/></svg>';
+const ZERO='<svg viewBox="0 0 24 24" fill="none" stroke="var(--soft)" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>';
+const ZXING_URL="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const main=$("main");
+
+/* ---------- armazenamento (IndexedDB no aparelho) ---------- */
+let idb=null,profile=null,books=[];
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("estante",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("kv");d.createObjectStore("books",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:undefined);t.onerror=()=>rej(t.error)})}
+async function saveProfile(p){profile=p;await tx("kv","readwrite",s=>s.put(p,"profile"))}
+async function saveBook(b){const i=books.findIndex(x=>x.id===b.id);if(i<0)books.push(b);else books[i]=b;await tx("books","readwrite",s=>s.put(b))}
+async function removeBook(id){books=books.filter(b=>b.id!==id);await tx("books","readwrite",s=>s.delete(id))}
+async function loadAll(){profile=await tx("kv","readonly",s=>s.get("profile"))||null;books=await tx("books","readonly",s=>s.getAll())||[]}
+
+function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};img.src=u})}
+const photoData=async(f,max)=>(await shrink(f,max)).toDataURL("image/jpeg",.78);
+
+/* ---------- utilidades ---------- */
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2800)}
+function fmtDate(s){if(!s)return"";const m=String(s).match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/);if(!m)return esc(s);return m[3]?`${m[3]}/${m[2]}/${m[1]}`:m[2]?`${m[2]}/${m[1]}`:m[1]}
+function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function ageFrom(iso){if(!iso)return"";const [y,m,d]=iso.split("-").map(Number);const t=new Date();let a=t.getFullYear()-y;if(t.getMonth()+1<m||(t.getMonth()+1===m&&t.getDate()<d))a--;return a>=0&&a<130?a:""}
+const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const coverSrc=b=>b?.coverData&&b.coverData.startsWith("data:image/")?b.coverData:(b?.coverUrl&&/^https:\/\//.test(b.coverUrl)?b.coverUrl:"");
+function coverHTML(b,cls=""){const u=coverSrc(b);return`<div class="cover ${cls}" style="background:hsl(${hue(b.title)} 12% 42%)">${esc(b.title)}${u?`<img src="${esc(u)}" alt="Capa de ${esc(b.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</div>`}
+function scoreHTML(r){if(r==null||r==="")return"";r=Number(r);if(r===0)return`<span class="score" title="Neutro">0 ${ZERO}</span>`;return`<span class="score" title="${r>0?"estrelas":"bolas de fogo"}">${Math.abs(r)} ${r>0?STAR:FIRE}</span>`}
+const cleanIsbn=s=>String(s||"").replace(/[^0-9Xx]/g,"").toUpperCase();
+function validIsbn(s){
+  if(/^\d{13}$/.test(s)){let t=0;for(let i=0;i<12;i++)t+=(+s[i])*(i%2?3:1);return (10-t%10)%10===+s[12]}
+  if(/^\d{9}[\dX]$/.test(s)){let t=0;for(let i=0;i<10;i++)t+=(s[i]==="X"?10:+s[i])*(10-i);return t%11===0}
+  return false;
+}
+function to13(s){if(s.length===13)return s;const b="978"+s.slice(0,9);let t=0;for(let i=0;i<12;i++)t+=(+b[i])*(i%2?3:1);return b+((10-t%10)%10)}
+const gImg=d=>"https://www.google.com/search?tbm=isch&q="+encodeURIComponent([d.title,d.author,cleanIsbn(d.isbn),"capa"].filter(Boolean).join(" "));
+function pickFile(id,cb){const i=$(id);i.value="";i.onchange=()=>{const f=i.files[0];if(f)cb(f)};i.click()}
+async function getJSON(url,ms=8000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+function guessCat(text,fallback){const t=(text||"").toLowerCase();
+  if(/mang[áa]|planet manga|\bjbc\b|newpop|conrad|\bpipoca\s*&\s*nanquim\b.*mang|shonen|shōnen|seinen|shojo|shoujo/.test(t))return"manga";
+  if(/comic|graphic novel|quadrinho|\bhqs?\b|marvel|dc comics|panini|mythos|turma da m[ôo]nica|pipoca\s*&\s*nanquim/.test(t))return"hq";
+  return fallback||"livro"}
+const httpsUrl=u=>typeof u==="string"&&u?u.replace(/^http:\/\//,"https://").replace(/&edge=curl/,""):"";
+
+/* ---------- busca de obras e capas ---------- */
+function fromBrasil(v){if(!v||!v.title)return null;return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:(v.authors||[]).join(", "),publisher:v.publisher||"",releaseDate:v.year?String(v.year):"",cover:httpsUrl(v.cover_url),catText:[...(v.subjects||[]),v.publisher,v.title].join(" "),source:"BrasilAPI ("+(v.provider||"")+")"}}
+function fromGoogle(it){const v=it?.volumeInfo;if(!v?.title)return null;const ids=v.industryIdentifiers||[];const i13=ids.find(x=>x.type==="ISBN_13")?.identifier||"";const i10=ids.find(x=>x.type==="ISBN_10")?.identifier||"";return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:(v.authors||[]).join(", "),publisher:v.publisher||"",releaseDate:v.publishedDate||"",cover:httpsUrl(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail),isbn:i13||(i10?to13(i10):""),catText:[...(v.categories||[]),v.publisher,v.title,v.description?.slice(0,300)].join(" "),source:"Google Books"}}
+async function lookupIsbnData(isbn){
+  const tries=[
+    async()=>fromBrasil(await getJSON(`https://brasilapi.com.br/api/isbn/v1/${isbn}?providers=cbl`,7000)),
+    async()=>fromBrasil(await getJSON(`https://brasilapi.com.br/api/isbn/v1/${isbn}`,9000)),
+    async()=>fromGoogle((await getJSON(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&country=BR`)).items?.[0]),
+    async()=>{const j=await getJSON(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);const v=j["ISBN:"+isbn];if(!v)return null;return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:(v.authors||[]).map(a=>a.name).join(", "),publisher:(v.publishers||[]).map(p=>p.name).join(", "),releaseDate:v.publish_date||"",cover:httpsUrl(v.cover?.large||v.cover?.medium),catText:(v.subjects||[]).map(s=>s.name).join(" "),source:"Open Library"}}
+  ];
+  for(const t of tries){try{const r=await t();if(r)return r}catch(e){}}
+  return null;
+}
+function testImg(url,ms=7000){return new Promise(res=>{if(!url)return res(false);const i=new Image();const t=setTimeout(()=>{i.src="";res(false)},ms);i.referrerPolicy="no-referrer";i.onload=()=>{clearTimeout(t);res(i.naturalWidth>40&&i.naturalHeight>40)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=url})}
+async function coverCandidates(d){
+  const list=[];if(d.cover)list.push(d.cover);
+  if(d.isbn){
+    try{const g=fromGoogle((await getJSON(`https://www.googleapis.com/books/v1/volumes?q=isbn:${d.isbn}&country=BR`,6000)).items?.[0]);if(g?.cover)list.push(g.cover)}catch(e){}
+    list.push(`https://covers.openlibrary.org/b/isbn/${d.isbn}-L.jpg?default=false`);
+  }
+  if(d.title){try{const j=await getJSON(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent("intitle:"+d.title+(d.author?" inauthor:"+d.author.split(",")[0]:""))}&country=BR&maxResults=5`,6000);for(const it of j.items||[]){const g=fromGoogle(it);if(g?.cover)list.push(g.cover)}}catch(e){}}
+  return [...new Set(list)];
+}
+async function findCover(d,skip=0){const c=await coverCandidates(d);let n=0;for(const u of c){if(await testImg(u)){if(n++>=skip)return u}}return ""}
+async function searchText(q){
+  try{const j=await getJSON(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&country=BR&maxResults=12&printType=books`);const r=(j.items||[]).map(fromGoogle).filter(Boolean);if(r.length)return r}catch(e){}
+  const j=await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=12&fields=title,author_name,first_publish_year,isbn,cover_i,publisher,subject`);
+  return (j.docs||[]).map(v=>{const i=(v.isbn||[]).map(cleanIsbn).find(x=>x.length===13&&validIsbn(x))||"";return{title:v.title,author:(v.author_name||[]).join(", "),publisher:(v.publisher||[])[0]||"",releaseDate:v.first_publish_year?String(v.first_publish_year):"",cover:v.cover_i?`https://covers.openlibrary.org/b/id/${v.cover_i}-L.jpg`:"",isbn:i,catText:[...(v.subject||[]).slice(0,15),(v.publisher||[])[0],v.title].join(" "),source:"Open Library"}});
+}
+
+/* ---------- navegação ---------- */
+let view="list",tab="manga",detailId=null,draft=null;
+function go(v,opt={}){view=v;if(opt.id!==undefined)detailId=opt.id;closeMenu();render();window.scrollTo(0,0)}
+function openMenu(){$("drawer").classList.add("on");$("scrim").classList.add("on");$("menuBtn").setAttribute("aria-expanded","true")}
+function closeMenu(){$("drawer").classList.remove("on");$("scrim").classList.remove("on");$("menuBtn").setAttribute("aria-expanded","false")}
+$("menuBtn").onclick=openMenu;$("scrim").onclick=closeMenu;
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.go==="add")draft=null;go(b.dataset.go)});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenu();if(!$("scanner").classList.contains("hide"))stopScan()}});
+function paintDrawer(){
+  const a=$("dAvatar"),u=profile?.photo||"";
+  a.style.backgroundImage=u?`url("${u}")`:"";a.textContent=u?"":(profile?.name||"?").trim().charAt(0).toUpperCase();
+  $("dName").textContent=profile?.name||"";
+  $("dCount").textContent=books.length+(books.length===1?" obra na coleção":" obras na coleção");
+  document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("cur",b.dataset.go===view||(view==="detail"&&b.dataset.go==="list")));
+}
+function render(){
+  const titles={profile:"Meu perfil",list:"Minha coleção",add:"Adicionar obra",detail:"Avaliar obra",onboard:"Bem-vindo"};
+  $("topbar").classList.toggle("hide",view==="onboard");
+  $("title").textContent=titles[view]||"";
+  paintDrawer();
+  ({onboard:()=>rProfile(true),profile:()=>rProfile(false),list:rList,detail:rDetail,add:rAdd})[view]();
+}
+
+/* ---------- perfil ---------- */
+let pPhoto=null;
+function rProfile(first){
+  const p=profile||{name:"",age:"",birth:"",prefs:[],prefText:"",photo:""};
+  pPhoto=p.photo||"";
+  main.innerHTML=`<form class="pad" id="pForm" novalidate>
+    ${first?`<h2 class="screen-h">Crie seu perfil</h2><p class="lead">Conte um pouco sobre você e suas leituras. Dá para mudar tudo depois.</p>`:`<h2 class="screen-h">Meu perfil</h2><p class="lead">Edite suas informações quando quiser.</p>`}
+    <div class="photoPick"><div class="avatar" id="pAv"></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn alt" id="pPhotoBtn">${pPhoto?"Trocar foto":"Adicionar foto"}</button><button type="button" class="btn alt ${pPhoto?"":"hide"}" id="pPhotoDel">Remover</button></div></div>
+    <label class="field"><span>Nome</span><input id="pName" autocomplete="name" value="${esc(p.name)}" required></label>
+    <div class="row2">
+      <label class="field"><span>Data de nascimento</span><input id="pBirth" type="date" max="${todayISO()}" value="${esc(p.birth)}"></label>
+      <label class="field"><span>Idade</span><input id="pAge" type="number" min="0" max="130" inputmode="numeric" value="${esc(p.age)}"></label>
+    </div>
+    <div class="field"><span>Preferências de leitura</span><div class="chips" id="pPrefs">${PREFS.map(x=>`<button type="button" class="chip" aria-pressed="${(p.prefs||[]).includes(x)}">${esc(x)}</button>`).join("")}</div></div>
+    <label class="field"><span>Outras preferências (autores, séries, gêneros)</span><input id="pPrefText" value="${esc(p.prefText)}" placeholder="Ex.: Naoki Urasawa, Machado de Assis"></label>
+    <button class="btn full" id="pSave">${first?"Criar perfil e começar":"Salvar alterações"}</button>
+    ${first?"":`<div class="box" style="margin-top:28px"><h3>Backup da coleção</h3><p class="note">Seus dados ficam só neste aparelho. Salve um arquivo de backup de vez em quando e guarde no Google Drive ou no e-mail. Para trocar de celular, é só restaurar o arquivo.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn alt" id="bkOut">Salvar backup</button><button type="button" class="btn alt" id="bkIn">Restaurar backup</button></div></div>`}
+  </form>`;
+  const paintAv=()=>{const a=$("pAv");a.style.backgroundImage=pPhoto?`url("${pPhoto}")`:"";a.textContent=pPhoto?"":($("pName").value||"?").trim().charAt(0).toUpperCase()||"?"};paintAv();
+  $("pName").oninput=paintAv;
+  $("pBirth").onchange=e=>{const a=ageFrom(e.target.value);if(a!=="")$("pAge").value=a};
+  $("pPrefs").onclick=e=>{const b=e.target.closest(".chip");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
+  $("pPhotoBtn").onclick=()=>pickFile("fileImg",async f=>{try{pPhoto=await photoData(f,360);paintAv();$("pPhotoBtn").textContent="Trocar foto";$("pPhotoDel").classList.remove("hide")}catch(e){toast("Não foi possível carregar a foto.")}});
+  $("pPhotoDel").onclick=()=>{pPhoto="";paintAv();$("pPhotoDel").classList.add("hide");$("pPhotoBtn").textContent="Adicionar foto"};
+  if($("bkOut")){$("bkOut").onclick=exportBackup;$("bkIn").onclick=()=>pickFile("fileJson",importBackup)}
+  $("pForm").onsubmit=async e=>{
+    e.preventDefault();const name=$("pName").value.trim();
+    if(!name){toast("Digite seu nome.");$("pName").focus();return}
+    const np={name,age:$("pAge").value,birth:$("pBirth").value,prefs:[...document.querySelectorAll("#pPrefs .chip[aria-pressed=true]")].map(b=>b.textContent),prefText:$("pPrefText").value.trim(),photo:pPhoto};
+    try{await saveProfile(np);toast(first?"Perfil criado!":"Perfil salvo.");go(first?"list":"profile")}catch(err){toast("Não foi possível salvar. Tente de novo.")}
+  };
+}
+function exportBackup(){
+  const blob=new Blob([JSON.stringify({app:"minha-estante",versao:1,data:todayISO(),profile,books})],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`estante-backup-${todayISO()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Backup salvo nos downloads.");
+}
+async function importBackup(f){
+  try{const j=JSON.parse(await f.text());if(j.app!=="minha-estante"||!Array.isArray(j.books))throw 0;
+    if(j.profile)await saveProfile(j.profile);for(const b of j.books)if(b&&b.id&&b.title)await saveBook(b);
+    toast(`Backup restaurado: ${j.books.length} obras.`);render()}
+  catch(e){toast("Esse arquivo não é um backup da estante.")}
+}
+
+/* ---------- coleção ---------- */
+function rList(){
+  const cnt=k=>books.filter(b=>b.category===k).length;
+  const arr=books.filter(b=>b.category===tab).sort((a,b)=>a.title.localeCompare(b.title,"pt-BR",{sensitivity:"base",numeric:true}));
+  main.innerHTML=`<div class="tabs" role="tablist">${CATS.map(([k,n])=>`<button role="tab" data-t="${k}" class="${k===tab?"cur":""}" aria-selected="${k===tab}">${n} <small>(${cnt(k)})</small></button>`).join("")}</div>
+  ${arr.length?`<ul class="list">${arr.map(b=>`<li><button class="item" data-id="${esc(b.id)}">${coverHTML(b)}<div><h3>${esc(b.title)}</h3><p class="meta">${esc(b.author||"Autor desconhecido")}</p><p class="meta">${b.releaseDate?"Lançamento: "+fmtDate(b.releaseDate):""}</p><div class="rate">${scoreHTML(b.rating)}${b.finishedAt?`<span class="meta" style="margin:0">Lido em ${fmtDate(b.finishedAt)}</span>`:""}${b.rating==null&&!b.finishedAt?`<span class="meta" style="margin:0">Ainda não avaliado</span>`:""}</div></div></button></li>`).join("")}</ul>`
+  :`<div class="empty"><p>Nenhum ${esc(CATN[tab].toLowerCase())} na coleção ainda.</p><button class="btn" id="emptyAdd">Adicionar obra</button></div>`}
+  <button class="fab" id="fab" aria-label="Adicionar obra">+</button>`;
+  main.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;rList()});
+  main.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>go("detail",{id:b.dataset.id}));
+  $("fab").onclick=()=>{draft=null;go("add")};if($("emptyAdd"))$("emptyAdd").onclick=()=>{draft=null;go("add")};
+}
+
+/* ---------- avaliação ---------- */
+function rDetail(){
+  const b=books.find(x=>x.id===detailId);if(!b){go("list");return}
+  const r=b.rating==null?0:Number(b.rating);
+  main.innerHTML=`<div class="pad">
+    <div class="dtop">${coverHTML(b,"big")}<div><h2>${esc(b.title)}</h2><p class="meta">${esc(b.author||"Autor desconhecido")}</p>${b.releaseDate?`<p class="meta">Lançamento: ${fmtDate(b.releaseDate)}</p>`:""}${b.publisher?`<p class="meta">${esc(b.publisher)}</p>`:""}<p class="meta">${esc(CATN[b.category])}${b.isbn?" · ISBN "+esc(b.isbn):""}</p></div></div>
+    <div class="rater">
+      <div class="symbols" id="sym" aria-hidden="true"></div>
+      <div class="rlabel" id="rlab"></div>
+      <input type="range" id="rRange" min="-5" max="5" step="1" value="${r}" aria-label="Avaliação: à esquerda bolas de fogo, à direita estrelas">
+      <div class="ends"><span>5 bolas de fogo</span><span>Neutro</span><span>5 estrelas</span></div>
+    </div>
+    <label class="field"><span>Data em que terminou a leitura</span><input type="date" id="rDate" max="${todayISO()}" value="${esc(b.finishedAt||"")}"></label>
+    <label class="field"><span>Seus comentários sobre a obra</span><textarea id="rCom" placeholder="O que achou?">${esc(b.comment||"")}</textarea></label>
+    <div class="btnrow"><button class="btn" id="rSave">Salvar</button><button class="btn alt" id="rBack">Voltar à coleção</button></div>
+    <details style="margin-top:26px"><summary class="note" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Mais opções</summary>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+        <button class="btn alt" id="rAuto">Procurar outra capa</button>
+        <a class="btn alt" href="${esc(gImg(b))}" target="_blank" rel="noopener">Ver no Google Imagens</a>
+        <button class="btn alt" id="rGal">Capa da galeria</button>
+        <button class="btn alt" id="rDel">Remover da coleção</button>
+      </div>
+      <div id="delAsk" class="hide" style="margin-top:12px"><p>Remover “${esc(b.title)}” e a avaliação?</p><button class="btn" id="delYes">Sim, remover</button> <button class="btn alt" id="delNo">Cancelar</button></div>
+    </details>
+  </div>`;
+  let touched=b.rating!=null;
+  const paint=()=>{const v=+$("rRange").value;const n=Math.abs(v);
+    $("sym").innerHTML=v===0?ZERO:Array(n).fill(v>0?STAR:FIRE).join("");
+    $("rlab").textContent=!touched?"Arraste para avaliar":v===0?"Neutro (0)":v>0?`${n} ${n>1?"estrelas":"estrela"}`:`${n} ${n>1?"bolas de fogo":"bola de fogo"}`};
+  $("rRange").oninput=()=>{touched=true;paint()};paint();
+  const cur=()=>({...books.find(x=>x.id===b.id)});
+  $("rSave").onclick=async()=>{const nb={...cur(),rating:touched?+$("rRange").value:null,finishedAt:$("rDate").value||null,comment:$("rCom").value.trim()};try{await saveBook(nb);toast("Avaliação salva.");go("list")}catch(e){toast("Não foi possível salvar. Tente de novo.")}};
+  $("rBack").onclick=()=>go("list");
+  let skip=b.coverUrl?1:0;
+  $("rAuto").onclick=async()=>{const btn=$("rAuto");btn.disabled=true;btn.textContent="Procurando…";const u=await findCover(b,skip);btn.disabled=false;btn.textContent="Procurar outra capa";if(!u){toast("Não achei outra capa. Tente o Google Imagens.");skip=0;return}skip++;const nb={...cur(),coverUrl:u,coverData:null};await saveBook(nb);const keep={r:$("rRange").value,d:$("rDate").value,c:$("rCom").value,t:touched};rDetail();$("rRange").value=keep.r;$("rDate").value=keep.d;$("rCom").value=keep.c;if(keep.t)$("rRange").dispatchEvent(new Event("input"));toast("Capa trocada.")};
+  $("rGal").onclick=()=>pickFile("fileImg",async f=>{try{const nb={...cur(),coverData:await photoData(f,600),coverUrl:""};await saveBook(nb);rDetail();toast("Capa atualizada.")}catch(e){toast("Não foi possível usar essa imagem.")}});
+  $("rDel").onclick=()=>$("delAsk").classList.remove("hide");$("delNo").onclick=()=>$("delAsk").classList.add("hide");
+  $("delYes").onclick=async()=>{try{await removeBook(b.id);toast("Obra removida.");go("list")}catch(e){toast("Não foi possível remover.")}};
+}
+
+/* ---------- adicionar ---------- */
+function rAdd(){
+  if(draft){rConfirm();return}
+  main.innerHTML=`<div class="pad">
+    <h2 class="screen-h">Adicionar obra</h2><p class="lead">Escaneie o código de barras, digite o ISBN ou procure pelo título ou autor.</p>
+    <div class="box"><h3>Escanear código de barras</h3><p class="note">Use o código da contracapa que começa com 978 ou 979.</p>
+      <button class="btn full" id="scanBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Abrir câmera</button>
+      <div class="status" id="scanSt"></div></div>
+    <div class="box"><h3>Digitar o ISBN</h3><form class="inline" id="isbnF"><input id="isbnIn" inputmode="numeric" placeholder="978…" aria-label="ISBN"><button class="btn">Buscar</button></form><div class="status" id="isbnSt"></div></div>
+    <div class="box"><h3>Buscar por título ou autor</h3><form class="inline" id="qF"><input id="qIn" placeholder="Ex.: Vagabond, Neil Gaiman" aria-label="Título ou autor"><button class="btn">Buscar</button></form><div class="status" id="qSt"></div><ul class="results" id="qRes"></ul></div>
+    <button class="btn alt full" id="manBtn">Cadastrar manualmente</button>
+  </div>`;
+  $("scanBtn").onclick=startScan;
+  $("isbnF").onsubmit=e=>{e.preventDefault();lookupIsbn($("isbnIn").value,"isbnSt")};
+  $("qF").onsubmit=async e=>{e.preventDefault();const q=$("qIn").value.trim(),st=$("qSt"),ul=$("qRes");ul.innerHTML="";
+    if(q.length<2){st.textContent="Digite pelo menos 2 letras.";return}
+    if(!navigator.onLine){st.textContent="Sem internet. Conecte-se para buscar, ou cadastre manualmente.";return}
+    st.textContent="Procurando…";
+    try{const res=await searchText(q);if(!res.length){st.textContent="Nada encontrado. Tente outras palavras ou cadastre manualmente.";return}
+      st.textContent="Toque na obra certa:";
+      ul.innerHTML=res.map((r,i)=>`<li><button data-i="${i}">${coverHTML(r)}<div><b>${esc(r.title)}</b><span class="meta" style="display:block">${esc([r.author,r.publisher,fmtDate(r.releaseDate)].filter(Boolean).join(" · "))}</span></div></button></li>`).join("");
+      ul.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const r=res[+b.dataset.i];if(r.isbn&&books.some(x=>x.isbn===r.isbn)){toast("Essa obra já está na sua coleção.");return}draft=toDraft(r,r.isbn);rConfirm()});
+    }catch(err){st.textContent="A busca falhou. Confira a internet e tente de novo."}};
+  $("manBtn").onclick=()=>{draft={title:"",author:"",publisher:"",releaseDate:"",category:tab,isbn:"",coverUrl:"",coverData:"",source:""};rConfirm()};
+}
+function toDraft(r,isbn){return{title:r.title||"",author:r.author||"",publisher:r.publisher||"",releaseDate:r.releaseDate||"",category:guessCat(r.catText,tab),isbn:isbn||"",coverUrl:r.cover||"",coverData:"",source:r.source||"",autoCover:true}}
+async function lookupIsbn(raw,stId){
+  const st=$(stId);let isbn=cleanIsbn(raw);
+  if(!validIsbn(isbn)){st.textContent="Esse ISBN parece incompleto ou com algum dígito errado. Confira os números.";return}
+  isbn=to13(isbn);
+  if(books.some(b=>b.isbn===isbn)){st.textContent="Essa obra já está na sua coleção.";return}
+  if(!navigator.onLine){st.textContent="Sem internet. Os dados serão preenchidos à mão.";draft={title:"",author:"",publisher:"",releaseDate:"",category:tab,isbn,coverUrl:"",coverData:"",source:""};rConfirm();return}
+  st.textContent="Procurando a obra…";
+  const r=await lookupIsbnData(isbn);
+  if(!r){toast("Não encontrei esse ISBN. Preencha os dados à mão.");draft={title:"",author:"",publisher:"",releaseDate:"",category:tab,isbn,coverUrl:"",coverData:"",source:"",autoCover:true};rConfirm();return}
+  draft=toDraft(r,isbn);rConfirm();
+}
+
+/* ---------- leitor de código de barras ao vivo ---------- */
+let stream=null,zreader=null,scanLoop=0,zx=null;
+function loadZXing(){if(zx)return zx;zx=new Promise((res,rej)=>{const s=document.createElement("script");s.src=ZXING_URL;s.onload=()=>res(window.ZXing);s.onerror=()=>{zx=null;rej(new Error("zxing"))};document.head.appendChild(s)});return zx}
+async function startScan(){
+  const box=$("scanner"),v=$("scanVideo"),msg=$("scanMsg");
+  msg.textContent="Encaixe o código dentro do retângulo.";box.classList.remove("hide");
+  $("scanClose").onclick=stopScan;$("scanPhoto").onclick=()=>{stopScan();pickFile("fileCam",scanPhoto)};
+  const done=code=>{const isbn=cleanIsbn(code);if(!/^97[89]\d{10}$/.test(isbn)||!validIsbn(isbn)){msg.textContent="Esse código não é um ISBN. Procure o que começa com 978 ou 979.";return false}
+    try{navigator.vibrate?.(80)}catch(e){}stopScan();$("isbnIn").value=isbn;$("scanSt").textContent="ISBN lido: "+isbn;lookupIsbn(isbn,"scanSt");return true};
+  try{
+    let native=false;
+    if("BarcodeDetector" in window){try{native=(await BarcodeDetector.getSupportedFormats()).includes("ean_13")}catch(e){}}
+    if(native){
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false});
+      v.srcObject=stream;await v.play();
+      const det=new BarcodeDetector({formats:["ean_13"]});let busy=false;
+      scanLoop=setInterval(async()=>{if(busy||!stream)return;busy=true;try{const r=await det.detect(v);if(r[0])done(r[0].rawValue)}catch(e){}busy=false},180);
+    }else{
+      msg.textContent="Preparando a câmera…";
+      const Z=await loadZXing();const hints=new Map();hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13]);
+      zreader=new Z.BrowserMultiFormatReader(hints,250);
+      await zreader.decodeFromConstraints({video:{facingMode:{ideal:"environment"}},audio:false},v,(res)=>{if(res)done(res.getText())});
+      msg.textContent="Encaixe o código dentro do retângulo.";
+    }
+  }catch(e){
+    stopScan();
+    $("scanSt").textContent=e?.name==="NotAllowedError"?"O app não recebeu permissão para usar a câmera. Libere nas configurações do navegador, ou tire uma foto do código.":"Não foi possível abrir a câmera ao vivo. Tente tirar uma foto do código.";
+    if(e?.name!=="NotAllowedError")pickFile("fileCam",scanPhoto);
+  }
+}
+function stopScan(){clearInterval(scanLoop);scanLoop=0;try{zreader?.reset()}catch(e){}zreader=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$("scanVideo");v.srcObject=null;$("scanner").classList.add("hide")}
+async function scanPhoto(f){
+  const st=$("scanSt");st.textContent="Lendo o código de barras…";
+  try{const c=await shrink(f,1400);let code=null;
+    if("BarcodeDetector" in window){try{const r=await new BarcodeDetector({formats:["ean_13"]}).detect(c);if(r[0])code=r[0].rawValue}catch(e){}}
+    if(!code){const Z=await loadZXing();const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13]);h.set(Z.DecodeHintType.TRY_HARDER,true);try{code=(await new Z.BrowserMultiFormatReader(h).decodeFromImageUrl(c.toDataURL("image/jpeg",.92))).getText()}catch(e){}}
+    if(!code){st.textContent="Não consegui ler o código. Tente de novo mais perto e sem reflexo, ou digite o ISBN.";return}
+    const isbn=cleanIsbn(code);if(!/^97[89]/.test(isbn)){st.textContent="Esse código não é um ISBN. Procure o que começa com 978 ou 979.";return}
+    st.textContent="ISBN lido: "+isbn;$("isbnIn").value=isbn;lookupIsbn(isbn,"scanSt");
+  }catch(e){st.textContent="Não foi possível ler a foto. Tente de novo ou digite o ISBN."}
+}
+
+/* ---------- confirmação ---------- */
+function rConfirm(){
+  const d=draft;
+  main.innerHTML=`<form class="pad" id="cF" novalidate>
+    <h2 class="screen-h">Confira os dados</h2><p class="lead">Corrija o que precisar antes de adicionar.</p>
+    <div class="dtop"><div id="cCov"></div><div class="covbtns">
+      <button type="button" class="btn alt" id="cAuto">Procurar outra capa</button>
+      <a class="btn alt" id="cGoogle" href="#" target="_blank" rel="noopener">Ver no Google Imagens</a>
+      <button type="button" class="btn alt" id="cGal">Capa da galeria</button>
+      <button type="button" class="btn alt" id="cPhoto">Fotografar capa</button>
+    </div></div>
+    <p class="status" id="covSt" style="margin:-12px 0 16px"></p>
+    <label class="field"><span>Título</span><input id="cTitle" value="${esc(d.title)}" required></label>
+    <label class="field"><span>Autor</span><input id="cAuthor" value="${esc(d.author)}"></label>
+    <div class="row2"><label class="field"><span>Lançamento</span><input id="cDate" value="${esc(d.releaseDate)}" placeholder="AAAA-MM-DD"></label>
+    <label class="field"><span>Categoria</span><select id="cCat">${CATS.map(([k])=>`<option value="${k}" ${k===d.category?"selected":""}>${CATN[k]}</option>`).join("")}</select></label></div>
+    <label class="field"><span>Editora</span><input id="cPub" value="${esc(d.publisher)}"></label>
+    <label class="field"><span>ISBN</span><input id="cIsbn" inputmode="numeric" value="${esc(d.isbn)}"></label>
+    ${d.source?`<p class="note">Dados de: ${esc(d.source)}. Confira antes de salvar.</p>`:""}
+    <div class="btnrow"><button class="btn" id="cAdd">Adicionar à coleção</button><button type="button" class="btn alt" id="cCancel">Cancelar</button></div>
+  </form>`;
+  const sync=()=>{d.title=$("cTitle").value;d.author=$("cAuthor").value;d.isbn=cleanIsbn($("cIsbn").value);d.publisher=$("cPub").value;d.releaseDate=$("cDate").value;d.category=$("cCat").value;$("cGoogle").href=gImg(d)};
+  const pc=()=>{$("cCov").innerHTML=coverHTML({title:d.title||"Sem título",coverUrl:d.coverUrl,coverData:d.coverData},"big")};
+  ["cTitle","cAuthor","cIsbn","cPub","cDate","cCat"].forEach(i=>$(i).addEventListener("input",()=>{sync();if(i==="cTitle")pc()}));
+  sync();pc();
+  let skip=0;
+  const auto=async(next)=>{if(!navigator.onLine)return;const st=$("covSt");st.textContent="Procurando capa…";$("cAuto").disabled=true;
+    if(!next&&d.coverUrl&&await testImg(d.coverUrl)){st.textContent="";$("cAuto").disabled=false;skip=1;return}
+    const u=await findCover({title:d.title,author:d.author,isbn:validIsbn(d.isbn)?to13(d.isbn):"",cover:next?"":d.coverUrl},next?skip:0);
+    if(!$("covSt"))return;$("cAuto").disabled=false;
+    if(u){d.coverUrl=u;d.coverData="";skip=(next?skip:0)+1;st.textContent="";pc()}else{st.textContent=next?"Não achei outra capa. Tente o Google Imagens ou a galeria.":"Não achei a capa automaticamente. Use o Google Imagens ou a galeria.";if(next)skip=0}};
+  if(d.autoCover&&!d.coverData){d.autoCover=false;auto(false)}
+  $("cAuto").onclick=()=>auto(true);
+  const onImg=async f=>{try{d.coverData=await photoData(f,600);d.coverUrl="";pc();$("covSt").textContent=""}catch(e){toast("Não foi possível usar essa imagem.")}};
+  $("cPhoto").onclick=()=>pickFile("fileCam",onImg);$("cGal").onclick=()=>pickFile("fileImg",onImg);
+  $("cCancel").onclick=()=>{draft=null;rAdd()};
+  $("cF").onsubmit=async e=>{e.preventDefault();sync();const title=d.title.trim();if(!title){toast("Digite o título.");$("cTitle").focus();return}
+    let isbn=d.isbn;if(isbn&&validIsbn(isbn))isbn=to13(isbn);
+    if(isbn&&books.some(b=>b.isbn===isbn)){toast("Essa obra já está na sua coleção.");return}
+    const b={id:newId(),title,author:d.author.trim(),publisher:d.publisher.trim(),releaseDate:d.releaseDate.trim(),category:d.category,isbn,coverUrl:d.coverUrl||"",coverData:d.coverData||"",rating:null,finishedAt:null,comment:"",createdAt:Date.now()};
+    try{await saveBook(b);draft=null;tab=b.category;toast("Adicionado em "+CATS.find(c=>c[0]===b.category)[1]+".");go("list")}catch(err){toast("Não foi possível salvar. Tente de novo.")}};
+}
+
+/* ---------- início ---------- */
+(async()=>{
+  try{idb=await openDB();await loadAll();try{await navigator.storage?.persist?.()}catch(e){}}
+  catch(e){main.innerHTML=`<div class="empty"><p>Este navegador não permite guardar dados. Se estiver numa aba anônima, abra o app numa aba normal.</p></div>`;return}
+  view=profile?"list":"onboard";render();
+  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
