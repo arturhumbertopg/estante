@@ -27,6 +27,6 @@ window.ESTANTE_CONFIG = {
 
   // 2) Chave da API do Google Books (opcional, mas melhora muito as buscas e as capas).
   //    Cole a chave entre as aspas.
-  googleBooksKey: ""
+  googleBooksKey: "AIzaSyCgbXjA8FkySHZpHRqOjuVRrOpF4vn2V1w"
 
 };
