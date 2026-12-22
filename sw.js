@@ -1,6 +1,6 @@
-// Service worker da Minha estante (beta v0.0.4)
+// Service worker da Minha estante (beta v0.0.5)
 // Deixa o app abrir sem internet e guarda as capas já vistas.
-const VERSAO = "estante-v0.0.4";
+const VERSAO = "estante-v0.0.5";
 const ARQUIVOS = ["./", "index.html", "config.js", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"];
 const BIBLIOTECAS = ["https://cdn.jsdelivr.net/npm/@zxing/", "https://www.gstatic.com/firebasejs/"];
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minha estante (beta v0.0.4)</title>
+<title>Minha estante (beta v0.0.5)</title>
 <meta name="description" content="Catálogo pessoal de livros, mangás e HQs, com leitura de código de barras e avaliação de estrelas ou bolas de fogo.">
 <meta name="theme-color" content="#43464d">
 <link rel="manifest" href="manifest.json">
@@ -81,7 +81,7 @@ header h1{margin:0;font-size:20px;font-weight:600;white-space:nowrap;overflow:hi
 .score svg{width:18px;height:18px}
 .empty{text-align:center;padding:50px 20px;color:var(--soft)}
 .fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:60px;height:60px;border-radius:50%;border:0;background:var(--bar);color:#fff;font-size:32px;box-shadow:0 6px 18px #0005}
-.az{position:fixed;z-index:4;left:max(2px,calc(50% - 278px));top:calc(var(--hd) + 128px);bottom:calc(16px + env(safe-area-inset-bottom));width:32px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:4px 0;border-radius:16px;background:var(--btn2);touch-action:none;-webkit-user-select:none;user-select:none}
+.az{position:fixed;z-index:4;left:max(2px,calc(50% - 278px));top:calc(var(--hd) + 184px);bottom:calc(16px + env(safe-area-inset-bottom));width:32px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:4px 0;border-radius:16px;background:var(--btn2);touch-action:none;-webkit-user-select:none;user-select:none}
 .az span{font-size:11px;font-weight:700;line-height:1;color:var(--ink);padding:1px 0}
 .az span.off{opacity:.3}
 #azBubble{position:fixed;z-index:30;left:50%;top:45%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:18px;background:var(--bar);color:#fff;font-size:40px;font-weight:700;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .15s}
@@ -105,7 +105,28 @@ header h1{margin:0;font-size:20px;font-weight:600;white-space:nowrap;overflow:hi
 .item.sel{outline:3px solid var(--bar);outline-offset:-3px}
 .gitem.sel .cover{outline:3px solid var(--bar);outline-offset:-3px}
 .fab3{position:fixed;right:calc(max(16px,calc(50% - 264px)) + 128px);bottom:calc(26px + env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;border-radius:50%;border:0;background:#c0392b;color:#fff;box-shadow:0 4px 14px #0004;display:grid;place-items:center}
-.swdel{position:absolute;right:0;top:0;bottom:10px;aspect-ratio:1/1;border:0;border-radius:0 12px 12px 0;background:#c0392b;color:#fff;display:grid;place-items:center;opacity:0;transform:translateX(10px);pointer-events:none;transition:opacity .18s,transform .18s;z-index:3}
+.swdel{position:absolute;right:0;top:0;bottom:10px;aspect-ratio:1/1;border:0;border-radius:0 12px 12px 0;background:#c0392b;color:#fff;display:grid;place-items:center;opacity:0;transform:scale(.6);transform-origin:right center;pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.34,1.56,.64,1);z-index:3}
+.item{transition:transform .19s ease}
+.item.drag{transition:none}
+.dot{position:absolute;top:9px;right:9px;width:14px;height:14px;border-radius:50%;z-index:2;box-shadow:0 0 0 2px #00000014;pointer-events:none}
+.dot.big{position:static;width:20px;height:20px;display:inline-block;flex:none}
+.st-nao{background:#fff;border:1.5px solid #9a9ea6}
+.st-lendo{background:#f2c200;border:1.5px solid #c99f00}
+.st-lido{background:#2e9e4f;border:1.5px solid #237a3c}
+.st-abandonado{background:#141414;border:1.5px solid #e4e5e8}
+.gitem .dot{top:6px;right:6px;box-shadow:0 1px 4px #0006}
+.stbar{display:flex;align-items:center;gap:6px;padding:8px 12px 6px;background:var(--bg)}
+.stf{width:42px;height:42px;border-radius:50%;border:2px solid transparent;background:var(--btn2);display:grid;place-items:center;color:var(--ink);padding:0}
+.stf.on{border-color:var(--bar);background:var(--card);box-shadow:0 1px 5px #0002}
+.stlabel{margin-left:6px;font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 18px}
+.stp{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border-radius:10px;border:2px solid transparent;background:var(--card);text-align:left;font-size:14px;font-weight:600;line-height:1.2}
+.stp.on{border-color:var(--bar)}
+.covbtn{position:relative;padding:0;border:0;background:none;border-radius:6px;flex:none}
+.covbtn .zoom{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;background:#1d1f23cc;color:#fff;display:grid;place-items:center;font-size:15px}
+#viewer{position:fixed;inset:0;z-index:38;background:#000e;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 10px 40px #000a}
+#vClose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:2px solid #c9ccd2;background:#ffffff1a;color:#fff;display:grid;place-items:center}
 .swdel svg{width:28px;height:28px}
 li.swiped .swdel{opacity:1;transform:none;pointer-events:auto}
 #modal{position:fixed;inset:0;z-index:35;background:#0009;display:grid;place-items:center;padding:24px}
@@ -187,7 +208,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
     <button data-go="add"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M10 5v14M13 5v14M17 5v14M21 5v14" stroke-width="1.6"/></svg>Adicionar obra</button>
   </nav>
   <p class="note" id="syncNote" style="margin-top:auto;color:#c9ccd2;padding:0 8px"></p>
-  <p class="note" style="color:#9fa3aa;padding:0 8px;margin:4px 0 0">Minha estante (beta v0.0.4)</p>
+  <p class="note" style="color:#9fa3aa;padding:0 8px;margin:4px 0 0">Minha estante (beta v0.0.5)</p>
 </aside>
 <main id="main" style="flex:1;display:flex;flex-direction:column"><section style="padding:80px 24px;text-align:center"><p>Abrindo sua estante…</p></section></main>
 <div id="toast" role="status"></div>
@@ -196,6 +217,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 <div id="sheetScrim"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="grab"></div><div id="sheetBody"></div></div>
 <div id="azBubble" aria-hidden="true"></div>
+<div id="viewer" class="hide" role="dialog" aria-modal="true" aria-label="Capa em tela cheia"><img id="vImg" alt="" referrerpolicy="no-referrer"><button id="vClose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="modal" class="hide" role="alertdialog" aria-modal="true" aria-labelledby="mT" aria-describedby="mP"><div class="mbox"><h3 id="mT"></h3><p id="mP"></p><div class="mbtns"><button class="btn danger" id="mYes">Excluir</button><button class="btn alt" id="mNo">Cancelar</button></div></div></div>
 
 <div id="scanner" class="hide" role="dialog" aria-label="Leitor de código de barras">
@@ -211,7 +233,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 
 <script>
 {
-const VERSION="beta v0.0.4";
+const VERSION="beta v0.0.5";
 const CFG=window.ESTANTE_CONFIG||{};
 const FB_VER="13.4.0";
 const GB_KEY=(CFG.googleBooksKey||"").trim();
@@ -301,13 +323,34 @@ async function startCloud(u){
   let first=true;
   unsubBooks=fs.onSnapshot(fs.collection(fb.db,"users",u.uid,"books"),s=>{
     books=s.docs.map(d=>({...d.data(),id:d.id}));
-    if(first){first=false;resetTo(profile?"list":"onboard");migrate004();return}
+    if(first){first=false;resetTo(profile?"list":"onboard");migrate004().then(migrate005);return}
     paintDrawer();if(view==="list"&&!sheetOpen)rList(true);
   },e=>{console.error(e);syncErr(e);if(first){first=false;resetTo(profile?"list":"onboard")}});
 }
 async function startLocal(){
   mode="local";const d=await localLoad();profile=d.profile;books=d.books;
-  resetTo(profile?"list":"onboard");migrate004();
+  resetTo(profile?"list":"onboard");migrate004().then(migrate005);
+}
+// v0.0.5: status de leitura (quem já tem data de leitura vira "Lidos") e nomes romanizados viram o nome da edição
+async function migrate005(){
+  const flag="estante.v005."+(mode==="cloud"?user.uid:"local");
+  if(LS.get(flag))return;LS.set(flag,"1");
+  const info={};
+  if(navigator.onLine)for(const b of books.filter(x=>x.category==="manga")){const base=baseOf(b);if(!(base in info))info[base]=await anilist(base)}
+  const groupName={};
+  for(const b of books.filter(x=>x.category==="manga")){const a=info[baseOf(b)];if(a?.match&&!isRomaji(baseOf(b),a)&&!groupName[a.key])groupName[a.key]=baseOf(b)}
+  let n=0;
+  for(const b of [...books]){
+    const upd={};
+    if(!STN[b.status])upd.status=b.finishedAt?"lido":"nao";
+    const a=b.category==="manga"?info[baseOf(b)]:null;
+    if(a?.match){
+      if(b.aniKey!==a.key)upd.aniKey=a.key;
+      if(isRomaji(baseOf(b),a)){const nb=groupName[a.key]||editionName(a,"manga");if(nb&&nb!==baseOf(b)){upd.series=nb;upd.edition=edOf(b);upd.volume=volOf(b);upd.title=buildTitle(nb,volOf(b),edOf(b))}}
+    }
+    if(Object.keys(upd).length){await saveBook({...b,...upd});n++}
+  }
+  if(n){if(view==="list"&&!selMode)rList(true);paintDrawer()}
 }
 // v0.0.4: revisa a coleção toda: caixa alta, edições especiais (propagadas para os outros volumes),
 // autores só da capa (mangás) e padrão "Nome [Edição] vol. N"
@@ -447,8 +490,12 @@ const baseOf=b=>b.series?b.series:parseTitle(b.title,b.category).base;
 const edOf=b=>b.series?(b.edition||""):parseTitle(b.title,b.category).edition;
 const volOf=b=>b.series?(b.volume||""):parseTitle(b.title,b.category).vol;
 const seriesOf=b=>baseOf(b)+(edOf(b)?" "+edOf(b):"");
-const sameSeries=(b,base,cat,exceptId)=>b.id!==exceptId&&b.category===cat&&norm(baseOf(b))===norm(base);
-function canonSeries(base,cat){const hit=books.find(b=>sameSeries(b,base,cat));return hit?baseOf(hit):base}
+const sameSeries=(b,base,cat,exceptId,key)=>b.id!==exceptId&&b.category===cat&&(norm(baseOf(b))===norm(base)||(!!key&&b.aniKey===key));
+function canonSeries(base,cat,key){const hit=books.find(b=>sameSeries(b,base,cat,null,key));return hit?baseOf(hit):base}
+// nomes romanizados ("Sousou no Frieren", "Soso no Frieren") ou em japonês viram o nome da edição
+const romKey=s=>norm(s).replace(/ou/g,"o").replace(/uu/g,"u").replace(/oo/g,"o");
+const isRomaji=(t,a)=>!!t&&(CJK.test(t)||(!!a?.romaji&&!!a?.english&&romKey(a.romaji)!==romKey(a.english)&&romKey(t)===romKey(a.romaji)));
+const editionName=(a,cat)=>parseTitle(a.ptSyn||a.english||a.romaji,cat).base;
 // se os outros volumes da obra já têm uma edição especial, o novo volume segue a mesma
 function siblingEdition(base,cat,exceptId){const eds=new Set(books.filter(b=>sameSeries(b,base,cat,exceptId)).map(edOf));return eds.size===1?[...eds][0]:""}
 // quando um volume traz "Edição de Luxo" (ou parecido), os volumes já cadastrados sem edição passam a ter a mesma
@@ -469,7 +516,7 @@ async function anilist(title){
     const list=j?.data?.Page?.media||[];const nq=norm(q);
     const score=m=>{const ns=[m.title?.romaji,m.title?.english,m.title?.native,...(m.synonyms||[])].filter(Boolean).map(norm);
       if(ns.includes(nq))return 3;if(nq.length>=4&&ns.some(n=>n.startsWith(nq+" ")))return 2;if(nq.length>=4&&ns.some(n=>n.length>=4&&(n.includes(nq)||nq.includes(n))))return 1;return 0};
-    let m=null,best=0;for(const x of list){const sc=score(x);if(sc>best||(sc===best&&sc>0&&(x.popularity||0)>(m?.popularity||0))){best=sc;m=x}}
+    let m=null,best=0;if(!nq&&CJK.test(q)&&list[0]){m=list[0];best=3}else for(const x of list){const sc=score(x);if(sc>best||(sc===best&&sc>0&&(x.popularity||0)>(m?.popularity||0))){best=sc;m=x}}
     if(m&&best>0){
       const LOCAL=/\((english|spanish|portug|french|italian|german|polish|thai|chinese|korean|indonesian|vietnam|russian|turkish)/i;
       const E=(m.staff?.edges||[]).map(e=>({r:String(e.role||"").trim(),n:fixJp(e.node?.name?.full)})).filter(e=>e.n);
@@ -477,7 +524,8 @@ async function anilist(title){
       // só os nomes da capa: criador original + roteiro e arte; "Story" e "Art" separados só entram quando não há "Story & Art"
       const sa=pick(/^story\s*(&|and)\s*art\b/i);
       const authors=[...new Set(sa.length?[...pick(/^original creator\b/i),...sa,...pick(/^original (story|work)\b/i)]:[...pick(/^original creator\b/i),...pick(/^story\b/i),...pick(/^(art|illustration)\b/i),...pick(/^original (story|work)\b/i)])].slice(0,3);
-      r={match:true,authors:authors.join(", "),volumes:m.volumes??null,cover:m.coverImage?.extraLarge||m.coverImage?.large||"",
+      const ptSyn=(m.synonyms||[]).find(x=>!CJK.test(x)&&/[ãõç]|\b(dos|das|do|da|para|uma|não)\b/i.test(x)&&!/\b(el|los|las|del|y|más|della|des|der|die)\b/i.test(x))||"";
+      r={match:true,romaji:m.title?.romaji||"",english:m.title?.english||"",ptSyn,key:romKey(m.title?.romaji||""),authors:authors.join(", "),volumes:m.volumes??null,cover:m.coverImage?.extraLarge||m.coverImage?.large||"",
         edJP:pick(/^(editor|editing)\b/i)[0]||"",edPT:E.filter(e=>/^(editor|editing)\s*\(portugu/i.test(e.r)).map(e=>e.n)[0]||""};
     }else r={match:false};
   }catch(e){r=null}
@@ -545,15 +593,17 @@ async function toDraft(r,isbn){
   let author=fixCaps(r.author||""),editorChief=br?fixCaps((r.editors||[])[0]||""):"";
   let {base,edition,vol}=parseTitle(r.title,category);
   for(const t of r.titles||[]){const p=parseTitle(t,category);if(norm(p.base)!==norm(base))continue;if(!vol&&p.vol)vol=p.vol;if(!edition&&p.edition)edition=p.edition}
-  let volNote="";
+  let volNote="",aniKey="";
   if(category==="manga"){
     const a=await anilist(base||r.title);
-    if(a?.match){if(a.authors)author=a.authors;if(!editorChief)editorChief=br?a.edPT:a.edJP;if(!vol&&a.volumes!==1)volNote="volume"}
+    if(a?.match){if(a.authors)author=a.authors;if(!editorChief)editorChief=br?a.edPT:a.edJP;if(!vol&&a.volumes!==1)volNote="volume";
+      aniKey=a.key;
+      if(isRomaji(base,a)){const alt=(r.titles||[]).map(t=>parseTitle(t,category)).find(p=>p.base&&!isRomaji(p.base,a));base=alt?alt.base:editionName(a,category)}}
     else{if(!vol)volNote="volume";if(!r.authorTrusted)author=author.split(", ")[0]||""}
   }
-  base=canonSeries(base,category);
+  base=canonSeries(base,category,aniKey);
   if(!edition)edition=siblingEdition(base,category);
-  return{series:base,edition,volume:vol,title:buildTitle(base,vol,edition),author,editorChief:editorChief||"",publisher:fixCaps(r.publisher||""),releaseDate:r.releaseDate||"",category,isbn:isbn||"",coverUrl:r.cover||"",coverData:"",source:r.source||"",autoCover:true,volNote};
+  return{series:base,edition,volume:vol,aniKey,title:buildTitle(base,vol,edition),author,editorChief:editorChief||"",publisher:fixCaps(r.publisher||""),releaseDate:r.releaseDate||"",category,isbn:isbn||"",coverUrl:r.cover||"",coverData:"",source:r.source||"",autoCover:true,volNote};
 }
 
 /* =========================================================
@@ -567,7 +617,7 @@ const hs=()=>history.state||{};
 const scanOpen=()=>!$("scanner").classList.contains("hide");
 const menuOpen=()=>$("drawer").classList.contains("on");
 function setView(v,id){if(view==="list"&&v!=="list")listY=window.scrollY;view=v;if(id!==undefined&&id!==null){detailId=id;editId=id}}
-function closeAllUI(){closeMenuUI();closeSheetUI();closeModalUI();if(selMode)exitSelectUI();closeSwipe()}
+function closeAllUI(){closeMenuUI();closeSheetUI();closeModalUI();closeViewerUI();if(selMode)exitSelectUI();closeSwipe()}
 // abre uma tela nova: o botão voltar do celular volta para a anterior
 function nav(v,opt={}){const s=hs();setView(v,opt.id);closeAllUI();
   const st={v,id:opt.id??null,d:(s.d||0)+1};
@@ -584,6 +634,7 @@ function resetTo(v){view=v;history.replaceState({v,d:0},"");render();window.scro
 function pushOverlay(){history.pushState({...hs(),ov:(hs().ov||0)+1},"")}
 function popOverlay(n=1){if((hs().ov||0)>=n){ignorePop=true;history.go(-n)}}
 function closeTop(){
+  if(viewerOpen){closeViewerUI();return true}
   if(modalOpen){closeModalUI();return true}
   if(sheetOpen){closeSheetUI();return true}
   if(menuOpen()){closeMenuUI();return true}
@@ -607,7 +658,7 @@ $("menuBtn").onclick=openMenu;$("scrim").onclick=closeMenu;
 $("backBtn").onclick=()=>{draft=null;goBack()};
 $("selX").onclick=()=>exitSelect();
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==="list"){home();return}if(g==="add")draft=null;if(view===g){closeMenu();return}nav(g)});
-addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(modalOpen)closeModal();else if(sheetOpen)closeSheet();else if(menuOpen())closeMenu();else if(scanOpen())stopScan();else if(selMode)exitSelect()});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(viewerOpen)closeViewer();else if(modalOpen)closeModal();else if(sheetOpen)closeSheet();else if(menuOpen())closeMenu();else if(scanOpen())stopScan();else if(selMode)exitSelect()});
 function paintDrawer(){
   const a=$("dAvatar"),u=profile?.photo||"";
   a.style.backgroundImage=u?`url("${u.replace(/"/g,"%22")}")`:"";a.textContent=u?"":(profile?.name||"?").trim().charAt(0).toUpperCase();
@@ -699,6 +750,12 @@ async function importBackup(f){
    Coleção: lista ou grade, busca, barra A–Z, seleção e exclusão
    ========================================================= */
 const AZ=["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const STATUS=[["nao","Leitura não iniciada"],["lendo","Em leitura"],["lido","Lidos"],["abandonado","Leitura abandonada"]];
+const STN=Object.fromEntries(STATUS);
+const statusOf=b=>STN[b.status]?b.status:(b.finishedAt?"lido":"nao");
+const dotHTML=b=>{const k=statusOf(b);return`<span class="dot st-${k}" title="${STN[k]}" aria-label="${STN[k]}"></span>`};
+const ICON_SHELF='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 21.5h19M3 3.5v18M21 3.5v18"/><rect x="5" y="7" width="2.6" height="14" rx=".4" fill="currentColor" stroke="none"/><rect x="8.3" y="5" width="2.6" height="16" rx=".4" fill="currentColor" stroke="none"/><rect x="11.6" y="8" width="2.4" height="13" rx=".4" fill="currentColor" stroke="none"/><path d="M15 9.2l2.5-.7 2.9 12.4-2.5.6z" fill="currentColor" stroke="none"/></svg>';
+let stFilter="all";
 const ICON_GRID='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>';
 const ICON_LIST='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="4" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="3" y="10" width="4" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="3" y="16" width="4" height="4" rx="1" fill="currentColor" stroke="none"/><path d="M10 6h11M10 12h11M10 18h11"/></svg>';
 const ICON_TRASH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
@@ -709,29 +766,31 @@ function sortBooks(arr){return arr.sort((a,b)=>seriesOf(a).localeCompare(seriesO
 function rList(keep){
   const y=keep?window.scrollY:0;
   closeSwipe();
-  const cnt=k=>books.filter(b=>b.category===k).length;
+  const cnt=k=>books.filter(b=>b.category===k&&(stFilter==="all"||statusOf(b)===stFilter)).length;
   const nq=norm(query);
-  const arr=sortBooks(books.filter(b=>b.category===tab&&(!nq||norm(b.title).includes(nq))));
+  const inSt=b=>stFilter==="all"||statusOf(b)===stFilter;
+  const arr=sortBooks(books.filter(b=>b.category===tab&&inSt(b)&&(!nq||norm(b.title).includes(nq))));
   const seriesCount={};books.forEach(b=>{if(b.category===tab){const k=norm(seriesOf(b));seriesCount[k]=(seriesCount[k]||0)+1}});
   const seen=new Set();
   const chk=id=>selMode?`<span class="chk${sel.has(id)?" on":""}" aria-hidden="true"></span>`:"";
   const items=arr.map(b=>{const L=letterOf(seriesOf(b));const first=!seen.has(L);seen.add(L);const la=first?` data-l="${L}"`:"";const on=sel.has(b.id);
     const ap=selMode?` aria-pressed="${on}"`:"";
-    if(layout==="grid")return`<li${la}><button class="gitem${on?" sel":""}" data-id="${esc(b.id)}" aria-label="${esc(b.title)}"${ap}>${coverHTML(b,"g")}${badgeHTML(b.rating)}${chk(b.id)}</button></li>`;
+    if(layout==="grid")return`<li${la}><button class="gitem${on?" sel":""}" data-id="${esc(b.id)}" aria-label="${esc(b.title)}"${ap}>${coverHTML(b,"g")}${badgeHTML(b.rating)}${chk(b.id)}${dotHTML(b)}</button></li>`;
     const noVol=b.category!=="livro"&&!volOf(b)&&seriesCount[norm(seriesOf(b))]>1;
-    return`<li${la}><button class="item${on?" sel":""}" data-id="${esc(b.id)}"${ap}>${coverHTML(b)}${chk(b.id)}<div style="flex:1"><h3>${esc(b.title)}</h3><p class="meta one">${esc(b.author||"Autor desconhecido")}</p><p class="meta">${b.releaseDate?"Lançamento: "+fmtDate(b.releaseDate):""}</p>${noVol?`<p class="meta warn">Volume sem número: toque na obra e em Editar informações</p>`:""}<div class="rate">${scoreHTML(b.rating)}${b.finishedAt?`<span class="meta" style="margin:0">Lido em ${fmtDate(b.finishedAt)}</span>`:""}${b.rating==null&&!b.finishedAt?`<span class="meta" style="margin:0">Ainda não avaliado</span>`:""}</div></div></button><button class="swdel" data-del="${esc(b.id)}" aria-label="Excluir ${esc(b.title)}" tabindex="-1">${ICON_TRASH}</button></li>`}).join("");
+    return`<li${la}><button class="item${on?" sel":""}" data-id="${esc(b.id)}"${ap}>${coverHTML(b)}${chk(b.id)}${dotHTML(b)}<div style="flex:1;padding-right:14px"><h3>${esc(b.title)}</h3><p class="meta one">${esc(b.author||"Autor desconhecido")}</p><p class="meta">${b.releaseDate?"Lançamento: "+fmtDate(b.releaseDate):""}</p>${noVol?`<p class="meta warn">Volume sem número: toque na obra e em Editar informações</p>`:""}<div class="rate">${scoreHTML(b.rating)}${b.finishedAt?`<span class="meta" style="margin:0">Lido em ${fmtDate(b.finishedAt)}</span>`:""}${b.rating==null&&!b.finishedAt?`<span class="meta" style="margin:0">Ainda não avaliado</span>`:""}</div></div></button><button class="swdel" data-del="${esc(b.id)}" aria-label="Excluir ${esc(b.title)}" tabindex="-1">${ICON_TRASH}</button></li>`}).join("");
   const hadFocus=document.activeElement?.id==="lq";
   const catName=CATS.find(c=>c[0]===tab)[1];
-  main.innerHTML=`<div class="listhead"><div class="tabs" role="tablist">${CATS.map(([k,n])=>`<button role="tab" data-t="${k}" class="${k===tab?"cur":""}" aria-selected="${k===tab}">${n} <small>(${cnt(k)})</small></button>`).join("")}</div>
+  main.innerHTML=`<div class="listhead"><div class="stbar" role="group" aria-label="Filtrar por status de leitura"><button class="stf${stFilter==="all"?" on":""}" data-sf="all" aria-pressed="${stFilter==="all"}" aria-label="Toda a coleção" title="Toda a coleção">${ICON_SHELF}</button>${STATUS.map(([k,n])=>`<button class="stf${stFilter===k?" on":""}" data-sf="${k}" aria-pressed="${stFilter===k}" aria-label="${n}" title="${n}"><span class="dot big st-${k}"></span></button>`).join("")}<span class="stlabel">${stFilter==="all"?"Toda a coleção":STN[stFilter]}</span></div><div class="tabs" role="tablist">${CATS.map(([k,n])=>`<button role="tab" data-t="${k}" class="${k===tab?"cur":""}" aria-selected="${k===tab}">${n} <small>(${cnt(k)})</small></button>`).join("")}</div>
     <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="lq" type="search" placeholder="Buscar em ${esc(catName)}" value="${esc(query)}" aria-label="Buscar título na lista" autocomplete="off"><button id="lqx" class="${query?"":"hide"}" aria-label="Limpar busca">×</button></div></div>
   ${arr.length?`<ul class="${layout==="grid"?"grid":"list"}">${items}</ul>`
-  :`<div class="empty">${query?`<p>Nenhum título com “${esc(query)}” em ${esc(catName)}.</p>`:`<p>Nenhum ${esc(CATN[tab].toLowerCase())} na coleção ainda.</p><button class="btn" id="emptyAdd">Adicionar obra</button>`}</div>`}
+  :`<div class="empty">${query?`<p>Nenhum título com “${esc(query)}” em ${esc(catName)}${stFilter!=="all"?" ("+esc(STN[stFilter])+")":""}.</p>`:stFilter!=="all"?`<p>Nenhum título em ${esc(catName)} com o status “${esc(STN[stFilter])}”.</p>`:`<p>Nenhum ${esc(CATN[tab].toLowerCase())} na coleção ainda.</p><button class="btn" id="emptyAdd">Adicionar obra</button>`}</div>`}
   ${selMode?`<button class="fab3" id="trashBtn" aria-label="Excluir as obras selecionadas" title="Excluir selecionadas">${ICON_TRASH}</button>`:""}
   <button class="fab2" id="layBtn" aria-label="${layout==="grid"?"Ver em lista":"Ver em grade"}" title="${layout==="grid"?"Ver em lista":"Ver em grade"}">${layout==="grid"?ICON_LIST:ICON_GRID}</button>
   <button class="fab" id="fab" aria-label="Adicionar obra">+</button>`;
   removeAz();
   if(arr.length){const az=document.createElement("nav");az.className="az";az.setAttribute("aria-label","Índice alfabético");az.innerHTML=AZ.map(L=>`<span class="${seen.has(L)?"":"off"}" data-a="${L}">${L}</span>`).join("");document.body.appendChild(az);bindAz(az)}
   main.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(selMode)exitSelect();tab=b.dataset.t;query="";rList()});
+  main.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{stFilter=b.dataset.sf;rList()});
   const lq=$("lq");lq.oninput=()=>{query=lq.value;const pos=lq.selectionStart;rList();const n=$("lq");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
   $("lqx").onclick=()=>{query="";rList()};
   if(hadFocus)lq.focus();
@@ -767,8 +826,13 @@ function bindItem(el){
     lpTimer=setTimeout(()=>{lpFired=true;el.classList.remove("press");try{navigator.vibrate?.(30)}catch(x){}onLong(el.dataset.id)},550)});
   el.addEventListener("pointermove",e=>{const dx=e.clientX-sx,dy=e.clientY-sy;
     if(Math.abs(dx)>10||Math.abs(dy)>10){cancel();moved=true}
-    if(layout==="list"&&!selMode&&!swiping&&Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)*1.5){swiping=true;openSwipe(li)}});
-  ["pointerup","pointercancel","pointerleave"].forEach(t=>el.addEventListener(t,cancel));
+    if(layout==="list"&&!selMode&&!swiping&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){swiping=true;closeSwipe();el.classList.add("drag");try{el.setPointerCapture(e.pointerId)}catch(x){}}
+    if(swiping){lastDx=dx;el.style.transform=`translateX(${Math.max(-46,Math.min(46,dx*.45))}px)`}});
+  let lastDx=0;
+  const release=far=>{if(!swiping)return;el.classList.remove("drag");el.style.transform="";if(far)setTimeout(()=>openSwipe(li),190)};
+  el.addEventListener("pointerup",()=>{cancel();release(Math.abs(lastDx)>40);lastDx=0});
+  el.addEventListener("pointercancel",()=>{cancel();release(false);swiping=false;lastDx=0});
+  el.addEventListener("pointerleave",()=>{if(!swiping)cancel()});
   el.addEventListener("contextmenu",e=>{e.preventDefault();if(!lpFired&&e.pointerType!=="touch"){lpFired=true;onLong(el.dataset.id)}});
   el.addEventListener("click",e=>{
     if(lpFired||swiping||moved){e.preventDefault();lpFired=false;swiping=false;moved=false;return}
@@ -806,6 +870,13 @@ function confirmDelete(ids){
   };
 }
 
+/* ---------- capa em tela cheia ---------- */
+let viewerOpen=false;
+function openViewer(src,title){if(!src)return;const v=$("viewer");$("vImg").src=src;$("vImg").alt="Capa de "+title;v.classList.remove("hide");viewerOpen=true;pushOverlay();setTimeout(()=>$("vClose").focus(),30)}
+function closeViewerUI(){$("viewer").classList.add("hide");viewerOpen=false}
+function closeViewer(){if(!viewerOpen)return;closeViewerUI();popOverlay()}
+$("viewer").onclick=closeViewer;
+
 /* ---------- folha de opções (usada para sair da conta) ---------- */
 let sheetOpen=false;
 function openSheet(html,bind){$("sheetBody").innerHTML=html;$("sheet").classList.add("on");$("sheetScrim").classList.add("on");if(!sheetOpen)pushOverlay();sheetOpen=true;bind?.();setTimeout(()=>$("sheet").querySelector("button")?.focus(),50)}
@@ -824,8 +895,9 @@ function rInfo(){
   const r=b.rating;
   const rate=r==null||r===""?"Ainda não avaliado":`${scoreHTML(r)} <span class="meta" style="margin:0 0 0 6px">${+r===0?"neutro":+r>0?(Math.abs(r)>1?"estrelas":"estrela"):(Math.abs(r)>1?"bolas de fogo":"bola de fogo")}</span>`;
   main.innerHTML=`<div class="pad">
-    <div class="dtop">${coverHTML(b,"big")}<div><h2>${esc(b.title)}</h2><p class="meta">${esc(b.author||"Autor desconhecido")}</p></div></div>
+    <div class="dtop">${coverSrc(b)?`<button class="covbtn" id="iCov" aria-label="Ver a capa em tela cheia">${coverHTML(b,"big")}<span class="zoom" aria-hidden="true">⤢</span></button>`:coverHTML(b,"big")}<div><h2>${esc(b.title)}</h2><p class="meta">${esc(b.author||"Autor desconhecido")}</p></div></div>
     <div class="actions2"><button class="btn" id="iRate">${STAR_BTN} Avaliar</button><button class="btn alt" id="iEdit">Editar informações</button></div>
+    <div class="stpick" role="radiogroup" aria-label="Status de leitura">${STATUS.map(([k,n])=>`<button role="radio" aria-checked="${statusOf(b)===k}" class="stp${statusOf(b)===k?" on":""}" data-st="${k}"><span class="dot big st-${k}"></span>${n}</button>`).join("")}</div>
     <dl class="info">
       ${row("Autores",esc(b.author))}
       ${row("Editor chefe da versão",esc(b.editorChief))}
@@ -837,10 +909,13 @@ function rInfo(){
       ${row("ISBN",esc(b.isbn))}
       <div class="irow"><dt>Avaliação</dt><dd>${rate}</dd></div>
       ${row("Leitura finalizada em",fmtDate(b.finishedAt))}
+      <div class="irow"><dt>Status</dt><dd><span style="display:inline-flex;align-items:center;gap:8px"><span class="dot st-${statusOf(b)}" style="position:static;flex:none"></span>${STN[statusOf(b)]}</span></dd></div>
     </dl>
     ${b.comment?`<h3 class="ih">Seus comentários</h3><p class="icom">${esc(b.comment)}</p>`:""}
   </div>`;
   $("iRate").onclick=()=>nav("detail",{id:b.id});
+  main.querySelectorAll("[data-st]").forEach(x=>x.onclick=async()=>{const k=x.dataset.st;if(statusOf(b)===k&&b.status)return;const cur=books.find(y=>y.id===b.id)||b;try{await saveBook({...cur,status:k});toast("Status: "+STN[k]+".");rInfo()}catch(e){toast("Não foi possível salvar. Tente de novo.")}});
+  if($("iCov"))$("iCov").onclick=()=>openViewer(coverSrc(b),b.title);
   $("iEdit").onclick=()=>{draft=null;nav("edit",{id:b.id})};
 }
 
@@ -960,7 +1035,7 @@ async function scanPhoto(f){
    ========================================================= */
 function rEdit(){
   const b=books.find(x=>x.id===editId);if(!b){home();return}
-  if(!draft||draft._id!==b.id)draft={_id:b.id,series:baseOf(b),edition:edOf(b),volume:volOf(b),title:b.title,author:b.author||"",editorChief:b.editorChief||"",publisher:b.publisher||"",releaseDate:b.releaseDate||"",category:b.category,isbn:b.isbn||"",coverUrl:b.coverUrl||"",coverData:b.coverData||"",source:""};
+  if(!draft||draft._id!==b.id)draft={_id:b.id,aniKey:b.aniKey||"",series:baseOf(b),edition:edOf(b),volume:volOf(b),title:b.title,author:b.author||"",editorChief:b.editorChief||"",publisher:b.publisher||"",releaseDate:b.releaseDate||"",category:b.category,isbn:b.isbn||"",coverUrl:b.coverUrl||"",coverData:b.coverData||"",source:""};
   rForm("edit");
 }
 function rForm(kind){
@@ -1011,10 +1086,10 @@ function rForm(kind){
     let isbn=d.isbn;if(isbn&&validIsbn(isbn))isbn=to13(isbn);
     const selfId=isEdit?d._id:null;
     if(isbn&&books.some(b=>b.isbn===isbn&&b.id!==selfId)){toast("Já existe outra obra com esse ISBN na coleção.");return}
-    const data={title:buildTitle(series,d.volume,edition),series,edition,volume:d.volume,author:fixCaps(d.author.trim()),editorChief:fixCaps(d.editorChief.trim()),publisher:fixCaps(d.publisher.trim()),releaseDate:d.releaseDate.trim(),category:d.category,isbn,coverUrl:d.coverUrl||"",coverData:d.coverData||""};
+    const data={title:buildTitle(series,d.volume,edition),series,edition,volume:d.volume,author:fixCaps(d.author.trim()),editorChief:fixCaps(d.editorChief.trim()),publisher:fixCaps(d.publisher.trim()),aniKey:d.aniKey||"",releaseDate:d.releaseDate.trim(),category:d.category,isbn,coverUrl:d.coverUrl||"",coverData:d.coverData||""};
     let b;
     if(isEdit){const cur=books.find(x=>x.id===selfId);if(!cur){home();return}b={...cur,...data,updatedAt:Date.now()}}
-    else b={id:newId(),...data,rating:null,finishedAt:null,comment:"",createdAt:Date.now()};
+    else b={id:newId(),...data,status:"nao",rating:null,finishedAt:null,comment:"",createdAt:Date.now()};
     try{await saveBook(b);const n=await spreadEdition(series,b.category,edition,b.id);draft=null;tab=b.category;query="";
       toast((isEdit?"Alterações salvas.":"Adicionado em "+CATS.find(c=>c[0]===b.category)[1]+".")+(n?` ${n} ${n>1?"outros volumes passaram":"outro volume passou"} para ${edition}.`:""));
       isEdit?goBack():home()}catch(err){toast("Não foi possível salvar. Tente de novo.")}};
