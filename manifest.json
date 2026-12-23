@@ -1,5 +1,5 @@
 {
-  "name": "Minha estante (beta v0.0.5)",
+  "name": "Minha estante (beta v0.0.6)",
   "short_name": "Estante",
   "description": "Catálogo pessoal de livros, mangás e HQs.",
   "lang": "pt-BR",
@@ -7,11 +7,24 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#e4e5e8",
-  "theme_color": "#43464d",
+  "background_color": "#15161a",
+  "theme_color": "#15161a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

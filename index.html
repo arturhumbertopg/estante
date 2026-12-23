@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minha estante (beta v0.0.5)</title>
+<title>Minha estante (beta v0.0.6)</title>
 <meta name="description" content="Catálogo pessoal de livros, mangás e HQs, com leitura de código de barras e avaliação de estrelas ou bolas de fogo.">
-<meta name="theme-color" content="#43464d">
+<meta name="theme-color" content="#15161a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -89,7 +89,7 @@ header h1{margin:0;font-size:20px;font-weight:600;white-space:nowrap;overflow:hi
 .grid{list-style:none;margin:0;padding:4px 12px 110px 44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .gitem{position:relative;display:block;width:100%;padding:0;border:0;background:none;border-radius:6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
 .gitem.press{transform:scale(.95)}
-.cover.g{width:100%;height:auto;aspect-ratio:2/3;font-size:12px;align-items:flex-start;padding-top:34px}
+.cover.g{width:100%;height:auto;aspect-ratio:2/3;font-size:12px;align-items:flex-start;padding-top:56px}
 .badge{position:absolute;right:5px;bottom:5px;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:11px;background:#1d1f23d9;color:#fff;font-weight:700;font-size:13px;line-height:1.4}
 .badge svg{width:15px;height:15px}
 .fab2{position:fixed;right:calc(max(16px,calc(50% - 264px)) + 72px);bottom:calc(26px + env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;border-radius:50%;border:0;background:var(--btn);color:#fff;box-shadow:0 4px 14px #0004;display:grid;place-items:center}
@@ -143,6 +143,48 @@ dl.info{margin:0;background:var(--card);border-radius:14px;padding:2px 16px}
 .irow dd{margin:0;display:flex;align-items:center;flex-wrap:wrap}
 .ih{font-size:16px;margin:22px 0 8px}
 .icom{white-space:pre-wrap;background:var(--card);padding:14px 16px;border-radius:14px;margin:0}
+.actions3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-6px 0 18px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:10px 6px;border-radius:12px;border:0;background:var(--btn2);color:var(--ink);font-size:13px;font-weight:700;line-height:1.2;text-align:center}
+.tile#iRate{background:var(--btn);color:var(--on-btn)}
+.prog{margin-top:10px}
+.pbar{height:8px;border-radius:4px;background:var(--btn2);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--btn);border-radius:4px}
+.prog .meta{margin:6px 0 8px}
+.btn.sm{min-height:40px;font-size:14px;padding:0 12px;line-height:1.2}
+.sthead{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.sthead h2{margin:0;font-size:19px;line-height:1.25}
+.cover.mini{width:52px;height:78px;font-size:9px;padding:4px}
+.stpick .stp{position:relative;min-height:56px;padding-right:34px}
+.stp.on{border-color:light-dark(#9aa0ab,#e9eaee);box-shadow:0 0 0 3px light-dark(#f5c54266,#f5c54240)}
+.tick{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:800;color:var(--acc)}
+.merr{margin:0;color:light-dark(#b4412a,#ff8a70);font-size:14px;min-height:0}
+.merr:empty{display:none}
+#mF .field{margin:14px 0 0}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;overflow:hidden;transition:opacity .4s ease}
+#splash.out{opacity:0;pointer-events:none}
+.fall{position:absolute;inset:0;pointer-events:none}
+.fall i{position:absolute;top:-80px;border-radius:3px;opacity:.13;animation:fall linear infinite;box-shadow:inset 3px 0 0 #0003}
+@keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(115vh) rotate(var(--r))}}
+.spc{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
+.shelf{overflow:visible;transform-origin:50% 90%}
+.bk{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.bk.in{opacity:1;animation:bkin .42s cubic-bezier(.3,1.5,.5,1)}
+.bk.lean.in{transform:rotate(9deg)}
+@keyframes bkin{from{opacity:0;transform:translateY(-26px)}to{opacity:1}}
+.bk.lean.in{animation-name:bkinl}
+@keyframes bkinl{from{opacity:0;transform:translateY(-26px) rotate(0)}to{opacity:1;transform:rotate(9deg)}}
+.shelf.pulse,.stext.pulse{animation:breathe .62s ease}
+@keyframes breathe{0%{transform:scale(1)}38%{transform:scale(1.08)}100%{transform:scale(1)}}
+.stext{margin:0;font-size:18px;font-weight:700;letter-spacing:.3px;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.fall{display:none}.bk{opacity:1}}
+html,body{overscroll-behavior-y:none}
+.bump-top{animation:bumpT .5s cubic-bezier(.2,1.55,.35,1)}
+.bump-bot{animation:bumpB .5s cubic-bezier(.2,1.55,.35,1)}
+@keyframes bumpT{0%{transform:none}30%{transform:translateY(16px)}100%{transform:none}}
+@keyframes bumpB{0%{transform:none}30%{transform:translateY(-16px)}100%{transform:none}}
+.langlist{display:grid;gap:8px}
+.langlist .stp{min-height:54px;font-size:16px}
+.langpick{margin-bottom:18px}
 /* folha de opções */
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:560px;margin:0 auto;background:var(--card);border-radius:18px 18px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s}
 #sheet.on{transform:none}
@@ -190,8 +232,87 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js"></script>
+<style id="tema">
+/* Tema "Vitrine noturna" (beta v0.0.6): escuro no modo escuro do aparelho, versão clara no modo claro */
+:root{color-scheme:light dark;
+--bg:light-dark(#eceef2,#15161a);--card:light-dark(#ffffff,#1f2026);--line:light-dark(#d9dbe1,#2e3038);
+--ink:light-dark(#17181c,#f1f1f3);--soft:light-dark(#5b5f69,#a3a6af);--bar:light-dark(#1f2026,#15161a);
+--btn:#f5c542;--on-btn:#1d1a0b;--btn2:light-dark(#e2e4ea,#2a2c33);--acc:light-dark(#8f6a00,#f5c542);
+--star:#f5c542;--fire:#ff6a3d;--tabs:light-dark(#e2e4ea,#1b1c21);--field:light-dark(#ffffff,#1f2026);
+--covsh:light-dark(0 4px 12px #0003,0 6px 18px #0009);--drawer:light-dark(#1f2026,#101115)}
+body{background:var(--bg)}
+header{border-bottom:1px solid light-dark(#1f2026,#2a2c33)}
+header h1{font-weight:700;letter-spacing:.2px}
+#drawer{background:var(--drawer);border-right:1px solid #2a2c33}
+.btn{background:var(--btn);color:var(--on-btn)}
+.btn.alt{background:var(--btn2);color:var(--ink)}
+.btn.danger{color:#fff;background:#d8432f}
+.gbtn{background:#fff;color:#1f1f1f}
+.fab{background:var(--btn);color:var(--on-btn);box-shadow:0 6px 20px #0005}
+.fab2{background:light-dark(#1f2026,#2a2c33);color:#f1f1f3}
+.listhead,.stbar{background:var(--bg)}
+.tabs{background:var(--tabs)}
+.tabs button.cur{color:var(--acc);border-bottom-color:var(--btn)}
+.lsearch input{background:var(--field);border-color:var(--line)}
+.az{background:light-dark(#e2e4ea,#1f2026)}
+.stf{background:light-dark(#e2e4ea,#24262c);color:var(--ink)}
+.stf.on{border-color:var(--btn);background:var(--card);box-shadow:none}
+.item{background:var(--card)}
+.item.sel{outline-color:var(--btn)}
+.gitem.sel .cover{outline-color:var(--btn)}
+.chk.on{background:var(--btn)}
+.chk.on::after{border-color:var(--on-btn)}
+.cover{border-radius:8px;box-shadow:var(--covsh)}
+.grid{gap:12px}
+.badge{background:#0b0c0fe6}
+#toast{background:light-dark(#1f2026,#2a2c33);color:#f1f1f3;border:1px solid #3a3d46}
+#sheet,.mbox{background:var(--card)}
+dl.info,.icom,.rater,.box{background:var(--card)}
+.field input,.field select,.field textarea{background:var(--field);border-color:var(--line)}
+.inline input{background:var(--bg);border-color:var(--line)}
+.results button{background:var(--bg);border-color:var(--line)}
+.chip{background:var(--card);border-color:var(--line)}
+.chip[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+input[type=range]::-webkit-slider-thumb{background:var(--btn);border-color:var(--bg)}
+input[type=range]::-moz-range-thumb{background:var(--btn);border-color:var(--bg)}
+#selX span,#backBtn span{border-color:#5a5d66;background:#24262c}
+.warn{color:light-dark(#b4412a,#ff8a70)}
+/* círculos de status: maiores e com sombra para aparecer sobre capas coloridas */
+.dot{width:19px;height:19px;top:8px;right:8px;box-shadow:0 0 0 2px #0000008c,0 2px 7px #000a}
+.dot.big{width:22px;height:22px;box-shadow:0 0 0 2px #0003}
+.gitem .dot{top:6px;right:6px;box-shadow:0 0 0 2px #00000099,0 2px 8px #000c}
+.st-nao{background:#f6f6f8;border:2px solid #fff}
+.st-lendo{background:#f5c542;border:2px solid #ffe08a}
+.st-lido{background:#33c46f;border:2px solid #7be3a6}
+.st-abandonado{background:#0a0a0a;border:2px solid #6b6e78}
+.pct{position:absolute;right:4px;top:32px;z-index:2;font-size:11px;font-weight:800;line-height:1;padding:3px 5px;border-radius:8px;background:#f5c542;color:#1d1a0b;box-shadow:0 0 0 1.5px #0000008c,0 2px 6px #000a;pointer-events:none}
+.gitem .pct{top:30px;right:3px}
+</style>
 </head>
 <body>
+<div id="splash" role="status" aria-live="polite">
+  <div class="fall" id="fall" aria-hidden="true"></div>
+  <div class="spc">
+    <svg class="shelf" id="shelf" viewBox="0 0 140 110" width="168" height="132" aria-hidden="true">
+      <rect x="8" y="10" width="7" height="92" rx="2" fill="#5a5d66"/><rect x="125" y="10" width="7" height="92" rx="2" fill="#5a5d66"/>
+      <rect x="4" y="96" width="132" height="9" rx="2" fill="#7b7f8a"/><rect x="8" y="8" width="124" height="6" rx="2" fill="#5a5d66"/>
+      <g id="bks">
+        <rect class="bk" x="19" y="44" width="15" height="52" rx="2" fill="#7c5ce0"/>
+        <rect class="bk" x="36" y="36" width="13" height="60" rx="2" fill="#e0662c"/>
+        <rect class="bk" x="51" y="48" width="16" height="48" rx="2" fill="#1597b8"/>
+        <rect class="bk" x="69" y="40" width="12" height="56" rx="2" fill="#f5c542"/>
+        <rect class="bk" x="83" y="46" width="15" height="50" rx="2" fill="#c02a6c"/>
+        <rect class="bk lean" x="102" y="42" width="13" height="54" rx="2" fill="#5f9e1f"/>
+      </g>
+    </svg>
+    <p class="stext" id="stext">Abrindo a sua estante</p>
+  </div>
+</div>
+<script>
+{const f=document.getElementById("fall"),C=["#7c5ce0","#e0662c","#1597b8","#f5c542","#c02a6c","#5f9e1f","#94a3b8"];let h="";
+for(let i=0;i<22;i++){const w=16+Math.random()*20,d=7+Math.random()*7;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${w.toFixed(0)}px;height:${(w*1.42).toFixed(0)}px;background:${C[i%C.length]};animation-duration:${d.toFixed(1)}s;animation-delay:-${(Math.random()*d).toFixed(1)}s;--r:${(Math.random()*240-120).toFixed(0)}deg"></i>`}
+f.innerHTML=h;}
+</script>
 <div class="app">
 <header id="topbar" class="hide">
   <button id="menuBtn" aria-label="Abrir menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -201,16 +322,17 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 </header>
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Menu">
-  <div class="who"><div class="avatar" id="dAvatar"></div><div><b id="dName"></b><small id="dCount"></small></div></div>
+  <div class="who"><div class="avatar" id="dAvatar"></div><div><b id="dName" translate="no"></b><small id="dCount"></small></div></div>
   <nav>
     <button data-go="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Meu perfil</button>
+    <button data-go="lang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>Idioma</button>
     <button data-go="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 4.5l2.9-.8 3.6 15.5-2.9.7z"/></svg>Minha coleção</button>
     <button data-go="add"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M10 5v14M13 5v14M17 5v14M21 5v14" stroke-width="1.6"/></svg>Adicionar obra</button>
   </nav>
   <p class="note" id="syncNote" style="margin-top:auto;color:#c9ccd2;padding:0 8px"></p>
-  <p class="note" style="color:#9fa3aa;padding:0 8px;margin:4px 0 0">Minha estante (beta v0.0.5)</p>
+  <p class="note" style="color:#9fa3aa;padding:0 8px;margin:4px 0 0">Minha estante (beta v0.0.6)</p>
 </aside>
-<main id="main" style="flex:1;display:flex;flex-direction:column"><section style="padding:80px 24px;text-align:center"><p>Abrindo sua estante…</p></section></main>
+<main id="main" style="flex:1;display:flex;flex-direction:column"></main>
 <div id="toast" role="status"></div>
 </div>
 
@@ -218,7 +340,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="grab"></div><div id="sheetBody"></div></div>
 <div id="azBubble" aria-hidden="true"></div>
 <div id="viewer" class="hide" role="dialog" aria-modal="true" aria-label="Capa em tela cheia"><img id="vImg" alt="" referrerpolicy="no-referrer"><button id="vClose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div id="modal" class="hide" role="alertdialog" aria-modal="true" aria-labelledby="mT" aria-describedby="mP"><div class="mbox"><h3 id="mT"></h3><p id="mP"></p><div class="mbtns"><button class="btn danger" id="mYes">Excluir</button><button class="btn alt" id="mNo">Cancelar</button></div></div></div>
+<div id="modal" class="hide" role="alertdialog" aria-modal="true" aria-labelledby="mT" aria-describedby="mP"><div class="mbox"><h3 id="mT"></h3><p id="mP"></p><div id="mF"></div><p id="mErr" class="merr" aria-live="polite"></p><div class="mbtns"><button class="btn danger" id="mYes">Excluir</button><button class="btn alt" id="mNo">Cancelar</button></div></div></div>
 
 <div id="scanner" class="hide" role="dialog" aria-label="Leitor de código de barras">
   <video id="scanVideo" playsinline muted autoplay></video>
@@ -233,7 +355,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 
 <script>
 {
-const VERSION="beta v0.0.5";
+const VERSION="beta v0.0.6";
 const CFG=window.ESTANTE_CONFIG||{};
 const FB_VER="13.4.0";
 const GB_KEY=(CFG.googleBooksKey||"").trim();
@@ -310,6 +432,7 @@ async function startCloud(u){
   try{snap=await fs.getDoc(fs.doc(fb.db,"users",u.uid))}
   catch(e){try{snap=await fs.getDocFromCache(fs.doc(fb.db,"users",u.uid))}catch(e2){snap=null}}
   profile=snap&&snap.exists()?(snap.data().profile||null):null;
+  if(profile?.lang&&LCODE[profile.lang]&&profile.lang!==LANG)setLang(profile.lang);
   // leva para a conta o que estava salvo só neste aparelho
   const flag="estante.migrated."+u.uid;
   if(!LS.get(flag)){
@@ -323,13 +446,30 @@ async function startCloud(u){
   let first=true;
   unsubBooks=fs.onSnapshot(fs.collection(fb.db,"users",u.uid,"books"),s=>{
     books=s.docs.map(d=>({...d.data(),id:d.id}));
-    if(first){first=false;resetTo(profile?"list":"onboard");migrate004().then(migrate005);return}
+    if(first){first=false;resetTo(profile?"list":"onboard");migrate004().then(migrate005).then(migrate006);return}
     paintDrawer();if(view==="list"&&!sheetOpen)rList(true);
   },e=>{console.error(e);syncErr(e);if(first){first=false;resetTo(profile?"list":"onboard")}});
 }
 async function startLocal(){
   mode="local";const d=await localLoad();profile=d.profile;books=d.books;
-  resetTo(profile?"list":"onboard");migrate004().then(migrate005);
+  if(profile?.lang&&LCODE[profile.lang]&&profile.lang!==LANG)setLang(profile.lang);
+  resetTo(profile?"list":"onboard");migrate004().then(migrate005).then(migrate006);
+}
+// v0.0.6: busca o número de páginas das obras já cadastradas (para o progresso de leitura)
+async function migrate006(){
+  const flag="estante.v006."+(mode==="cloud"?user.uid:"local");
+  if(LS.get(flag)||!navigator.onLine)return;LS.set(flag,"1");
+  let n=0;
+  for(const b of books.filter(x=>!(+x.pages>0)&&validIsbn(cleanIsbn(x.isbn)))){
+    const isbn=to13(cleanIsbn(b.isbn));let pages=0;
+    try{const g=fromGoogle((await getJSON(gb(`q=isbn:${isbn}`),6000)).items?.[0]);pages=g?.pages||0}catch(e){}
+    if(!pages){try{const o=await fromOL(isbn);pages=o?.pages||0}catch(e){}}
+    if(!pages){try{const v=fromBrasil(await getJSON(`https://brasilapi.com.br/api/isbn/v1/${isbn}`,7000));pages=v?.pages||0}catch(e){}}
+    const cur=books.find(x=>x.id===b.id);
+    if(pages>0&&cur&&!(+cur.pages>0)){await saveBook({...cur,pages});n++}
+    await new Promise(r=>setTimeout(r,120));
+  }
+  if(n&&view==="list"&&!selMode)rList(true);
 }
 // v0.0.5: status de leitura (quem já tem data de leitura vira "Lidos") e nomes romanizados viram o nome da edição
 async function migrate005(){
@@ -384,7 +524,7 @@ const photoData=async(f,max)=>(await shrink(f,max)).toDataURL("image/jpeg",.78);
    Utilidades
    ========================================================= */
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3000)}
-function fmtDate(s){if(!s)return"";const m=String(s).match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/);if(!m)return esc(s);return m[3]?`${m[3]}/${m[2]}/${m[1]}`:m[2]?`${m[2]}/${m[1]}`:m[1]}
+function fmtDate(s){if(!s)return"";const m=String(s).match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/);if(!m)return esc(s);if(m[3])return LANG==="en"?`${m[2]}/${m[3]}/${m[1]}`:LANG==="de"?`${m[3]}.${m[2]}.${m[1]}`:`${m[3]}/${m[2]}/${m[1]}`;return m[2]?(LANG==="de"?`${m[2]}.${m[1]}`:`${m[2]}/${m[1]}`):m[1]}
 function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function ageFrom(iso){if(!iso)return"";const [y,m,d]=iso.split("-").map(Number);const t=new Date();let a=t.getFullYear()-y;if(t.getMonth()+1<m||(t.getMonth()+1===m&&t.getDate()<d))a--;return a>=0&&a<130?a:""}
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -392,7 +532,7 @@ const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;retu
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const letterOf=t=>{const c=norm(t).charAt(0).toUpperCase();return c>="A"&&c<="Z"?c:"#"};
 const coverSrc=b=>b?.coverData&&String(b.coverData).startsWith("data:image/")?b.coverData:(b?.coverUrl&&/^https:\/\//.test(b.coverUrl)?b.coverUrl:"");
-function coverHTML(b,cls=""){const u=coverSrc(b);return`<div class="cover ${cls}" style="background:hsl(${hue(b.title)} 12% 42%)">${esc(b.title)}${u?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false" onerror="this.remove()">`:""}</div>`}
+function coverHTML(b,cls=""){const u=coverSrc(b);return`<div class="cover ${cls}" translate="no" style="background:hsl(${hue(b.title)} 45% 32%)">${esc(b.title)}${u?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false" onerror="this.remove()">`:""}</div>`}
 function scoreHTML(r){if(r==null||r==="")return"";r=Number(r);if(r===0)return`<span class="score" title="Neutro">0 ${ZERO}</span>`;return`<span class="score" title="${r>0?"estrelas":"bolas de fogo"}">${Math.abs(r)} ${r>0?STAR:FIRE}</span>`}
 const cleanIsbn=s=>String(s||"").replace(/[^0-9Xx]/g,"").toUpperCase();
 function validIsbn(s){
@@ -545,9 +685,9 @@ async function guessCat(r,fallback){
 /* =========================================================
    Busca de obras e capas
    ========================================================= */
-function fromBrasil(v){if(!v||!v.title)return null;const c=parseCredits(v.authors||[]);return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:v.publisher||"",releaseDate:v.year?String(v.year):"",cover:httpsUrl(v.cover_url),catText:[...(v.subjects||[])].join(" "),provider:v.provider||"",source:"BrasilAPI ("+(v.provider||"")+")"}}
-function fromGoogle(it){const v=it?.volumeInfo;if(!v?.title)return null;const ids=v.industryIdentifiers||[];const i13=ids.find(x=>x.type==="ISBN_13")?.identifier||"";const i10=ids.find(x=>x.type==="ISBN_10")?.identifier||"";const c=parseCredits(v.authors||[]);return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:v.publisher||"",releaseDate:v.publishedDate||"",cover:httpsUrl(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail),isbn:i13||(i10?to13(i10):""),catText:[...(v.categories||[])].join(" "),source:"Google Books"}}
-async function fromOL(isbn){const j=await getJSON(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);const v=j["ISBN:"+isbn];if(!v)return null;const c=parseCredits((v.authors||[]).map(a=>a.name));return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:(v.publishers||[]).map(p=>p.name).join(", "),releaseDate:v.publish_date||"",cover:httpsUrl(v.cover?.large||v.cover?.medium),catText:(v.subjects||[]).map(s=>s.name).join(" "),source:"Open Library"}}
+function fromBrasil(v){if(!v||!v.title)return null;const c=parseCredits(v.authors||[]);return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:v.publisher||"",releaseDate:v.year?String(v.year):"",pages:+v.page_count||0,cover:httpsUrl(v.cover_url),catText:[...(v.subjects||[])].join(" "),provider:v.provider||"",source:"BrasilAPI ("+(v.provider||"")+")"}}
+function fromGoogle(it){const v=it?.volumeInfo;if(!v?.title)return null;const ids=v.industryIdentifiers||[];const i13=ids.find(x=>x.type==="ISBN_13")?.identifier||"";const i10=ids.find(x=>x.type==="ISBN_10")?.identifier||"";const c=parseCredits(v.authors||[]);return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:v.publisher||"",releaseDate:v.publishedDate||"",pages:+v.pageCount||0,cover:httpsUrl(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail),isbn:i13||(i10?to13(i10):""),catText:[...(v.categories||[])].join(" "),source:"Google Books"}}
+async function fromOL(isbn){const j=await getJSON(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);const v=j["ISBN:"+isbn];if(!v)return null;const c=parseCredits((v.authors||[]).map(a=>a.name));return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:(v.publishers||[]).map(p=>p.name).join(", "),releaseDate:v.publish_date||"",pages:+v.number_of_pages||0,cover:httpsUrl(v.cover?.large||v.cover?.medium),catText:(v.subjects||[]).map(s=>s.name).join(" "),source:"Open Library"}}
 async function lookupIsbnData(isbn){
   const safe=p=>p.then(x=>x||null,()=>null);
   const [cbl,bra,g,ol]=await Promise.all([
@@ -564,6 +704,7 @@ async function lookupIsbnData(isbn){
     editors:[...new Set(all.flatMap(x=>x.editors||[]))],
     publisher:pick("publisher",[cbl,bra,g,ol]),releaseDate:pick("releaseDate",[g,bra,cbl,ol]),
     cover:pick("cover",[bra,g,ol,cbl]),catText:all.map(x=>x.catText).join(" "),
+    pages:pick("pages",[g,ol,braOther,cbl,bra])||0,
     source:[...new Set(all.map(x=>x.source))].join(", ")
   };
 }
@@ -584,8 +725,8 @@ async function coverCandidates(d){
 async function findCover(d,skip=0){const c=await coverCandidates(d);let n=0;for(const u of c){if(await testImg(u)){if(n++>=skip)return u}}return ""}
 async function searchText(q){
   try{const j=await getJSON(gb(`q=${encodeURIComponent(q)}&maxResults=12&printType=books`));const r=(j.items||[]).map(fromGoogle).filter(Boolean).map(x=>({...x,authorTrusted:true}));if(r.length)return r}catch(e){}
-  const j=await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=12&fields=title,author_name,first_publish_year,isbn,cover_i,publisher,subject`);
-  return (j.docs||[]).map(v=>{const i=(v.isbn||[]).map(cleanIsbn).find(x=>x.length===13&&validIsbn(x)&&/^97[89]65|^97885/.test(x))||(v.isbn||[]).map(cleanIsbn).find(x=>x.length===13&&validIsbn(x))||"";const c=parseCredits(v.author_name||[]);return{title:v.title,author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:(v.publisher||[])[0]||"",releaseDate:v.first_publish_year?String(v.first_publish_year):"",cover:v.cover_i?`https://covers.openlibrary.org/b/id/${v.cover_i}-L.jpg`:"",isbn:i,catText:(v.subject||[]).slice(0,15).join(" "),source:"Open Library",authorTrusted:true}});
+  const j=await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=12&fields=title,author_name,first_publish_year,isbn,cover_i,publisher,subject,number_of_pages_median`);
+  return (j.docs||[]).map(v=>{const i=(v.isbn||[]).map(cleanIsbn).find(x=>x.length===13&&validIsbn(x)&&/^97[89]65|^97885/.test(x))||(v.isbn||[]).map(cleanIsbn).find(x=>x.length===13&&validIsbn(x))||"";const c=parseCredits(v.author_name||[]);return{title:v.title,author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:(v.publisher||[])[0]||"",releaseDate:v.first_publish_year?String(v.first_publish_year):"",pages:+v.number_of_pages_median||0,cover:v.cover_i?`https://covers.openlibrary.org/b/id/${v.cover_i}-L.jpg`:"",isbn:i,catText:(v.subject||[]).slice(0,15).join(" "),source:"Open Library",authorTrusted:true}});
 }
 async function toDraft(r,isbn){
   const category=await guessCat(r,tab);
@@ -603,16 +744,346 @@ async function toDraft(r,isbn){
   }
   base=canonSeries(base,category,aniKey);
   if(!edition)edition=siblingEdition(base,category);
-  return{series:base,edition,volume:vol,aniKey,title:buildTitle(base,vol,edition),author,editorChief:editorChief||"",publisher:fixCaps(r.publisher||""),releaseDate:r.releaseDate||"",category,isbn:isbn||"",coverUrl:r.cover||"",coverData:"",source:r.source||"",autoCover:true,volNote};
+  return{pages:r.pages?String(r.pages):"",series:base,edition,volume:vol,aniKey,title:buildTitle(base,vol,edition),author,editorChief:editorChief||"",publisher:fixCaps(r.publisher||""),releaseDate:r.releaseDate||"",category,isbn:isbn||"",coverUrl:r.cover||"",coverData:"",source:r.source||"",autoCover:true,volNote};
 }
+
+/* =========================================================
+   Idiomas: o app é escrito em português do Brasil e traduzido na tela
+   ========================================================= */
+const LANGS=[["pt-BR","Português (Brasil)"],["pt-PT","Português (Portugal)"],["en","English"],["es","Español"],["it","Italiano"],["de","Deutsch"]];
+const LCODE=Object.fromEntries(LANGS.map(([c])=>[c,c]));
+function detectLang(){for(const l of navigator.languages||[navigator.language||""]){const x=String(l).toLowerCase();if(x==="pt-pt"||x.startsWith("pt-pt"))return"pt-PT";if(x.startsWith("pt"))return"pt-BR";for(const c of ["en","es","it","de"])if(x.startsWith(c))return c}return"pt-BR"}
+let LANG=LCODE[LS.get("estante.lang")]||detectLang();
+const I18N={};  // preenchido abaixo, chaveado pelo texto em português do Brasil
+const PAT=[];   // frases com números ou nomes no meio
+// Traduções: [português do Brasil, português de Portugal, inglês, espanhol, italiano, alemão]
+const T=[
+["Abrindo a sua estante","A abrir a sua estante","Opening your shelf","Abriendo tu estantería","Apertura della tua libreria","Dein Regal wird geöffnet"],
+["Abrir menu","Abrir menu","Open menu","Abrir menú","Apri menu","Menü öffnen"],
+["Menu","Menu","Menu","Menú","Menu","Menü"],
+["Meu perfil","O meu perfil","My profile","Mi perfil","Il mio profilo","Mein Profil"],
+["Idioma","Idioma","Language","Idioma","Lingua","Sprache"],
+["Minha coleção","A minha coleção","My collection","Mi colección","La mia collezione","Meine Sammlung"],
+["Adicionar obra","Adicionar obra","Add title","Añadir obra","Aggiungi opera","Werk hinzufügen"],
+["Coleção","Coleção","Collection","Colección","Collezione","Sammlung"],
+["Voltar para a coleção","Voltar à coleção","Back to collection","Volver a la colección","Torna alla collezione","Zurück zur Sammlung"],
+["Sair da seleção","Sair da seleção","Exit selection","Salir de la selección","Esci dalla selezione","Auswahl beenden"],
+["Seus dados ficam só neste aparelho. Entre com Google em Meu perfil para sincronizar.","Os seus dados ficam apenas neste dispositivo. Inicie sessão com o Google em O meu perfil para sincronizar.","Your data stays only on this device. Sign in with Google in My profile to sync.","Tus datos se quedan solo en este dispositivo. Inicia sesión con Google en Mi perfil para sincronizar.","I tuoi dati restano solo su questo dispositivo. Accedi con Google in Il mio profilo per sincronizzare.","Deine Daten bleiben nur auf diesem Gerät. Melde dich unter Mein Profil mit Google an, um zu synchronisieren."],
+["sua conta Google","a sua conta Google","your Google account","tu cuenta de Google","il tuo account Google","dein Google-Konto"],
+["Leitor de código de barras","Leitor de código de barras","Barcode scanner","Lector de código de barras","Lettore di codici a barre","Barcode-Scanner"],
+["Aponte para o código de barras","Aponte para o código de barras","Point at the barcode","Apunta al código de barras","Inquadra il codice a barre","Richte die Kamera auf den Barcode"],
+["Encaixe o código dentro do retângulo.","Enquadre o código dentro do retângulo.","Fit the code inside the rectangle.","Encaja el código dentro del rectángulo.","Inquadra il codice nel rettangolo.","Bringe den Code in das Rechteck."],
+["Tirar foto em vez disso","Tirar fotografia em vez disso","Take a photo instead","Tomar una foto en su lugar","Scatta una foto invece","Stattdessen ein Foto aufnehmen"],
+["Cancelar","Cancelar","Cancel","Cancelar","Annulla","Abbrechen"],
+["Capa em tela cheia","Capa em ecrã inteiro","Full-screen cover","Portada a pantalla completa","Copertina a schermo intero","Cover im Vollbild"],
+["Fechar","Fechar","Close","Cerrar","Chiudi","Schließen"],
+["Excluir","Eliminar","Delete","Eliminar","Elimina","Löschen"],
+["Bem-vindo","Bem-vindo","Welcome","Bienvenido","Benvenuto","Willkommen"],
+["Avaliar obra","Avaliar obra","Rate title","Valorar obra","Valuta opera","Werk bewerten"],
+["Editar obra","Editar obra","Edit title","Editar obra","Modifica opera","Werk bearbeiten"],
+["Detalhes da obra","Detalhes da obra","Title details","Detalles de la obra","Dettagli dell'opera","Werkdetails"],
+["Status de leitura","Estado de leitura","Reading status","Estado de lectura","Stato di lettura","Lesestatus"],
+["Idioma / Language","Idioma / Language","Language","Idioma / Language","Lingua / Language","Sprache / Language"],
+["Crie seu perfil","Crie o seu perfil","Create your profile","Crea tu perfil","Crea il tuo profilo","Erstelle dein Profil"],
+["Conte um pouco sobre você e suas leituras. Dá para mudar tudo depois.","Conte um pouco sobre si e as suas leituras. Pode alterar tudo mais tarde.","Tell us a bit about yourself and what you read. You can change everything later.","Cuéntanos un poco sobre ti y tus lecturas. Puedes cambiarlo todo después.","Raccontaci qualcosa di te e delle tue letture. Potrai cambiare tutto in seguito.","Erzähl ein wenig über dich und deine Lektüre. Du kannst später alles ändern."],
+["Edite suas informações quando quiser.","Edite as suas informações quando quiser.","Edit your information whenever you like.","Edita tu información cuando quieras.","Modifica le tue informazioni quando vuoi.","Bearbeite deine Angaben, wann immer du willst."],
+["Adicionar foto","Adicionar fotografia","Add photo","Añadir foto","Aggiungi foto","Foto hinzufügen"],
+["Trocar foto","Trocar fotografia","Change photo","Cambiar foto","Cambia foto","Foto ändern"],
+["Remover","Remover","Remove","Quitar","Rimuovi","Entfernen"],
+["Nome","Nome","Name","Nombre","Nome","Name"],
+["Data de nascimento","Data de nascimento","Date of birth","Fecha de nacimiento","Data di nascita","Geburtsdatum"],
+["Idade","Idade","Age","Edad","Età","Alter"],
+["Preferências de leitura","Preferências de leitura","Reading preferences","Preferencias de lectura","Preferenze di lettura","Lesevorlieben"],
+["Mangás","Mangás","Manga","Mangas","Manga","Mangas"],
+["HQs","BD","Comics","Cómics","Fumetti","Comics"],
+["Livros","Livros","Books","Libros","Libri","Bücher"],
+["Fantasia","Fantasia","Fantasy","Fantasía","Fantasy","Fantasy"],
+["Ficção científica","Ficção científica","Science fiction","Ciencia ficción","Fantascienza","Science-Fiction"],
+["Romance","Romance","Romance","Romance","Romance","Liebesroman"],
+["Terror","Terror","Horror","Terror","Horror","Horror"],
+["Mistério","Mistério","Mystery","Misterio","Giallo","Krimi"],
+["Aventura","Aventura","Adventure","Aventura","Avventura","Abenteuer"],
+["Ação","Ação","Action","Acción","Azione","Action"],
+["Comédia","Comédia","Comedy","Comedia","Commedia","Komödie"],
+["Drama","Drama","Drama","Drama","Dramma","Drama"],
+["Biografia","Biografia","Biography","Biografía","Biografia","Biografie"],
+["Não ficção","Não ficção","Non-fiction","No ficción","Saggistica","Sachbuch"],
+["Poesia","Poesia","Poetry","Poesía","Poesia","Lyrik"],
+["Clássicos","Clássicos","Classics","Clásicos","Classici","Klassiker"],
+["Outras preferências (autores, séries, gêneros)","Outras preferências (autores, séries, géneros)","Other preferences (authors, series, genres)","Otras preferencias (autores, series, géneros)","Altre preferenze (autori, serie, generi)","Weitere Vorlieben (Autoren, Reihen, Genres)"],
+["Ex.: Naoki Urasawa, Machado de Assis","Ex.: Naoki Urasawa, Machado de Assis","E.g. Naoki Urasawa, Machado de Assis","Ej.: Naoki Urasawa, Machado de Assis","Es.: Naoki Urasawa, Machado de Assis","Z. B. Naoki Urasawa, Machado de Assis"],
+["Criar perfil e começar","Criar perfil e começar","Create profile and start","Crear perfil y empezar","Crea il profilo e inizia","Profil erstellen und loslegen"],
+["Salvar alterações","Guardar alterações","Save changes","Guardar cambios","Salva modifiche","Änderungen speichern"],
+["Conta","Conta","Account","Cuenta","Account","Konto"],
+["Entre com Google para guardar a coleção na nuvem e acessar de outros aparelhos. O que já está neste aparelho vai junto.","Inicie sessão com o Google para guardar a coleção na nuvem e aceder a partir de outros dispositivos. O que já está neste dispositivo vai junto.","Sign in with Google to keep your collection in the cloud and access it from other devices. What's already on this device comes along.","Inicia sesión con Google para guardar la colección en la nube y acceder desde otros dispositivos. Lo que ya está en este dispositivo se incluye.","Accedi con Google per salvare la collezione nel cloud e usarla da altri dispositivi. Quello che c'è già su questo dispositivo viene incluso.","Melde dich mit Google an, um deine Sammlung in der Cloud zu speichern und von anderen Geräten darauf zuzugreifen. Was schon auf diesem Gerät ist, wird mitgenommen."],
+["Entrar com Google","Iniciar sessão com o Google","Sign in with Google","Iniciar sesión con Google","Accedi con Google","Mit Google anmelden"],
+["Sair da conta","Terminar sessão","Sign out","Cerrar sesión","Esci dall'account","Abmelden"],
+["Sair da conta?","Terminar sessão?","Sign out?","¿Cerrar sesión?","Uscire dall'account?","Abmelden?"],
+["A coleção continua salva na nuvem. Ela some deste aparelho até você entrar de novo.","A coleção continua guardada na nuvem. Deixa de aparecer neste dispositivo até voltar a iniciar sessão.","Your collection stays saved in the cloud. It disappears from this device until you sign in again.","La colección sigue guardada en la nube. Desaparece de este dispositivo hasta que vuelvas a iniciar sesión.","La collezione resta salvata nel cloud. Sparisce da questo dispositivo finché non accedi di nuovo.","Deine Sammlung bleibt in der Cloud gespeichert. Sie verschwindet von diesem Gerät, bis du dich wieder anmeldest."],
+["Sair","Sair","Sign out","Salir","Esci","Abmelden"],
+["Backup da coleção","Cópia de segurança da coleção","Collection backup","Copia de seguridad de la colección","Backup della collezione","Sicherung der Sammlung"],
+["Um arquivo com toda a coleção, para guardar onde quiser.","Um ficheiro com toda a coleção, para guardar onde quiser.","A file with your whole collection, to keep wherever you like.","Un archivo con toda la colección, para guardarlo donde quieras.","Un file con tutta la collezione, da conservare dove vuoi.","Eine Datei mit deiner ganzen Sammlung, zum Aufbewahren, wo du willst."],
+["Salvar backup","Guardar cópia de segurança","Save backup","Guardar copia","Salva backup","Sicherung speichern"],
+["Restaurar backup","Restaurar cópia de segurança","Restore backup","Restaurar copia","Ripristina backup","Sicherung wiederherstellen"],
+["Perfil criado!","Perfil criado!","Profile created!","¡Perfil creado!","Profilo creato!","Profil erstellt!"],
+["Perfil salvo.","Perfil guardado.","Profile saved.","Perfil guardado.","Profilo salvato.","Profil gespeichert."],
+["Digite seu nome.","Escreva o seu nome.","Enter your name.","Escribe tu nombre.","Inserisci il tuo nome.","Gib deinen Namen ein."],
+["Não foi possível carregar a foto.","Não foi possível carregar a fotografia.","Couldn't load the photo.","No se pudo cargar la foto.","Impossibile caricare la foto.","Das Foto konnte nicht geladen werden."],
+["Backup salvo nos downloads.","Cópia de segurança guardada nas transferências.","Backup saved to downloads.","Copia guardada en descargas.","Backup salvato nei download.","Sicherung in Downloads gespeichert."],
+["Esse arquivo não é um backup da estante.","Esse ficheiro não é uma cópia de segurança da estante.","That file isn't a shelf backup.","Ese archivo no es una copia de la estantería.","Questo file non è un backup della libreria.","Diese Datei ist keine Regal-Sicherung."],
+["Entre com sua conta Google para guardar a coleção na nuvem e usar no celular, no tablet e no computador.","Inicie sessão com a sua conta Google para guardar a coleção na nuvem e usá-la no telemóvel, no tablet e no computador.","Sign in with your Google account to keep your collection in the cloud and use it on your phone, tablet and computer.","Inicia sesión con tu cuenta de Google para guardar la colección en la nube y usarla en el móvil, la tableta y el ordenador.","Accedi con il tuo account Google per salvare la collezione nel cloud e usarla su telefono, tablet e computer.","Melde dich mit deinem Google-Konto an, um deine Sammlung in der Cloud zu speichern und auf Handy, Tablet und Computer zu nutzen."],
+["Usar sem conta, só neste aparelho","Usar sem conta, apenas neste dispositivo","Use without an account, on this device only","Usar sin cuenta, solo en este dispositivo","Usa senza account, solo su questo dispositivo","Ohne Konto nutzen, nur auf diesem Gerät"],
+["Não foi possível entrar. Tente de novo.","Não foi possível iniciar sessão. Tente novamente.","Couldn't sign in. Try again.","No se pudo iniciar sesión. Inténtalo de nuevo.","Accesso non riuscito. Riprova.","Anmeldung fehlgeschlagen. Versuch es noch einmal."],
+["Este endereço não está autorizado no Firebase. Veja o passo a passo do LEIA-ME.","Este endereço não está autorizado no Firebase. Veja o passo a passo do LEIA-ME.","This address isn't authorized in Firebase. See the steps in the LEIA-ME file.","Esta dirección no está autorizada en Firebase. Consulta los pasos del archivo LEIA-ME.","Questo indirizzo non è autorizzato in Firebase. Consulta i passaggi del file LEIA-ME.","Diese Adresse ist in Firebase nicht freigegeben. Siehe die Schritte in der Datei LEIA-ME."],
+["Este endereço não está autorizado no Firebase.","Este endereço não está autorizado no Firebase.","This address isn't authorized in Firebase.","Esta dirección no está autorizada en Firebase.","Questo indirizzo non è autorizzato in Firebase.","Diese Adresse ist in Firebase nicht freigegeben."],
+["Não foi possível conectar à conta agora. Usando os dados deste aparelho.","Não foi possível ligar à conta agora. A usar os dados deste dispositivo.","Couldn't connect to your account right now. Using the data on this device.","No se pudo conectar con la cuenta ahora. Usando los datos de este dispositivo.","Impossibile collegarsi all'account ora. Uso i dati di questo dispositivo.","Keine Verbindung zum Konto möglich. Die Daten dieses Geräts werden verwendet."],
+["A conta não tem permissão para salvar. Confira as regras do Firestore.","A conta não tem permissão para guardar. Verifique as regras do Firestore.","This account isn't allowed to save. Check the Firestore rules.","La cuenta no tiene permiso para guardar. Revisa las reglas de Firestore.","L'account non ha il permesso di salvare. Controlla le regole di Firestore.","Das Konto darf nicht speichern. Prüfe die Firestore-Regeln."],
+["Não foi possível sincronizar agora. Vamos tentar de novo depois.","Não foi possível sincronizar agora. Vamos tentar novamente mais tarde.","Couldn't sync right now. We'll try again later.","No se pudo sincronizar ahora. Lo intentaremos más tarde.","Impossibile sincronizzare ora. Riproveremo più tardi.","Synchronisierung gerade nicht möglich. Wir versuchen es später erneut."],
+["Este navegador não deixa guardar dados: o que você fizer agora some ao fechar.","Este navegador não deixa guardar dados: o que fizer agora desaparece ao fechar.","This browser doesn't allow saving data: what you do now will be lost when you close it.","Este navegador no permite guardar datos: lo que hagas ahora se perderá al cerrar.","Questo browser non permette di salvare dati: ciò che fai ora andrà perso alla chiusura.","Dieser Browser erlaubt kein Speichern: Was du jetzt machst, geht beim Schließen verloren."],
+["Filtrar por status de leitura","Filtrar por estado de leitura","Filter by reading status","Filtrar por estado de lectura","Filtra per stato di lettura","Nach Lesestatus filtern"],
+["Toda a coleção","Toda a coleção","Whole collection","Toda la colección","Tutta la collezione","Ganze Sammlung"],
+["Leitura não iniciada","Leitura não iniciada","Not started","Lectura no iniciada","Lettura non iniziata","Nicht begonnen"],
+["Em leitura","Em leitura","Reading","Leyendo","In lettura","Am Lesen"],
+["Lidos","Lidos","Read","Leídos","Letti","Gelesen"],
+["Leitura abandonada","Leitura abandonada","Abandoned","Lectura abandonada","Lettura abbandonata","Abgebrochen"],
+["Buscar título na lista","Procurar título na lista","Search titles in the list","Buscar título en la lista","Cerca un titolo nell'elenco","Titel in der Liste suchen"],
+["Limpar busca","Limpar pesquisa","Clear search","Borrar búsqueda","Cancella ricerca","Suche löschen"],
+["Índice alfabético","Índice alfabético","Alphabetical index","Índice alfabético","Indice alfabetico","Alphabetischer Index"],
+["Ver em grade","Ver em grelha","Grid view","Ver en cuadrícula","Vista a griglia","Rasteransicht"],
+["Ver em lista","Ver em lista","List view","Ver en lista","Vista a elenco","Listenansicht"],
+["Ainda não avaliado","Ainda não avaliado","Not rated yet","Sin valorar todavía","Non ancora valutato","Noch nicht bewertet"],
+["Autor desconhecido","Autor desconhecido","Unknown author","Autor desconocido","Autore sconosciuto","Unbekannter Autor"],
+["Volume sem número: toque na obra e em Editar informações","Volume sem número: toque na obra e em Editar informações","Volume without a number: tap the title, then Edit details","Volumen sin número: toca la obra y luego Editar información","Volume senza numero: tocca l'opera e poi Modifica informazioni","Band ohne Nummer: tippe auf das Werk und dann auf Angaben bearbeiten"],
+["Excluir as obras selecionadas","Eliminar as obras selecionadas","Delete selected titles","Eliminar las obras seleccionadas","Elimina le opere selezionate","Ausgewählte Werke löschen"],
+["Excluir selecionadas","Eliminar selecionadas","Delete selected","Eliminar seleccionadas","Elimina selezionate","Auswahl löschen"],
+["Marque ao menos uma obra.","Marque pelo menos uma obra.","Select at least one title.","Marca al menos una obra.","Seleziona almeno un'opera.","Wähle mindestens ein Werk aus."],
+["Nenhum mangá na coleção ainda.","Ainda não há mangás na coleção.","No manga in your collection yet.","Todavía no hay mangas en la colección.","Ancora nessun manga nella collezione.","Noch keine Mangas in der Sammlung."],
+["Nenhuma HQ na coleção ainda.","Ainda não há BD na coleção.","No comics in your collection yet.","Todavía no hay cómics en la colección.","Ancora nessun fumetto nella collezione.","Noch keine Comics in der Sammlung."],
+["Nenhum livro na coleção ainda.","Ainda não há livros na coleção.","No books in your collection yet.","Todavía no hay libros en la colección.","Ancora nessun libro nella collezione.","Noch keine Bücher in der Sammlung."],
+["Obra excluída.","Obra eliminada.","Title deleted.","Obra eliminada.","Opera eliminata.","Werk gelöscht."],
+["Não foi possível excluir tudo. Tente de novo.","Não foi possível eliminar tudo. Tente novamente.","Couldn't delete everything. Try again.","No se pudo eliminar todo. Inténtalo de nuevo.","Impossibile eliminare tutto. Riprova.","Nicht alles konnte gelöscht werden. Versuch es noch einmal."],
+["Ao excluir, a obra sairá permanentemente da coleção junto com a avaliação, data de leitura e os comentários. Não dá para desfazer.","Ao eliminar, a obra sairá permanentemente da coleção juntamente com a avaliação, a data de leitura e os comentários. Não é possível anular.","Deleting removes the title from your collection for good, along with its rating, reading date and comments. This can't be undone.","Al eliminarla, la obra saldrá de la colección para siempre junto con la valoración, la fecha de lectura y los comentarios. No se puede deshacer.","Eliminandola, l'opera uscirà definitivamente dalla collezione insieme alla valutazione, alla data di lettura e ai commenti. Non si può annullare.","Beim Löschen verschwindet das Werk endgültig aus der Sammlung, zusammen mit Bewertung, Lesedatum und Kommentaren. Das lässt sich nicht rückgängig machen."],
+["Ao excluir, as obras sairão permanentemente da coleção junto com as avaliações, data de leitura e os comentários. Não dá para desfazer.","Ao eliminar, as obras sairão permanentemente da coleção juntamente com as avaliações, as datas de leitura e os comentários. Não é possível anular.","Deleting removes these titles from your collection for good, along with their ratings, reading dates and comments. This can't be undone.","Al eliminarlas, las obras saldrán de la colección para siempre junto con las valoraciones, las fechas de lectura y los comentarios. No se puede deshacer.","Eliminandole, le opere usciranno definitivamente dalla collezione insieme alle valutazioni, alle date di lettura e ai commenti. Non si può annullare.","Beim Löschen verschwinden die Werke endgültig aus der Sammlung, zusammen mit Bewertungen, Lesedaten und Kommentaren. Das lässt sich nicht rückgängig machen."],
+["Ver a capa em tela cheia","Ver a capa em ecrã inteiro","View cover full screen","Ver la portada a pantalla completa","Vedi la copertina a schermo intero","Cover im Vollbild ansehen"],
+["Avaliar","Avaliar","Rate","Valorar","Valuta","Bewerten"],
+["Editar informações","Editar informações","Edit details","Editar información","Modifica informazioni","Angaben bearbeiten"],
+["Status","Estado","Status","Estado","Stato","Status"],
+["Progresso","Progresso","Progress","Progreso","Avanzamento","Fortschritt"],
+["Autores","Autores","Authors","Autores","Autori","Autoren"],
+["Editor chefe da versão","Editor-chefe da edição","Chief editor of this edition","Editor jefe de la edición","Caporedattore dell'edizione","Chefredakteur der Ausgabe"],
+["Edição","Edição","Edition","Edición","Edizione","Ausgabe"],
+["Volume","Volume","Volume","Volumen","Volume","Band"],
+["Único","Único","Single","Único","Unico","Einzelband"],
+["Número de páginas","Número de páginas","Number of pages","Número de páginas","Numero di pagine","Seitenzahl"],
+["Editora","Editora","Publisher","Editorial","Editore","Verlag"],
+["Lançamento","Lançamento","Release date","Publicación","Uscita","Erscheinungsdatum"],
+["Categoria","Categoria","Category","Categoría","Categoria","Kategorie"],
+["Avaliação","Avaliação","Rating","Valoración","Valutazione","Bewertung"],
+["Leitura finalizada em","Leitura terminada em","Finished reading on","Lectura terminada el","Lettura finita il","Fertig gelesen am"],
+["Seus comentários","Os seus comentários","Your comments","Tus comentarios","I tuoi commenti","Deine Kommentare"],
+["Progresso ainda não informado","Progresso ainda não indicado","Progress not entered yet","Progreso aún sin indicar","Avanzamento non ancora indicato","Fortschritt noch nicht eingetragen"],
+["Atualizar progresso de leitura","Atualizar progresso de leitura","Update reading progress","Actualizar progreso de lectura","Aggiorna l'avanzamento","Lesefortschritt aktualisieren"],
+["neutro","neutro","neutral","neutral","neutro","neutral"],
+["estrela","estrela","star","estrella","stella","Stern"],
+["estrelas","estrelas","stars","estrellas","stelle","Sterne"],
+["bola de fogo","bola de fogo","fireball","bola de fuego","palla di fuoco","Feuerball"],
+["bolas de fogo","bolas de fogo","fireballs","bolas de fuego","palle di fuoco","Feuerbälle"],
+["1 estrela","1 estrela","1 star","1 estrella","1 stella","1 Stern"],
+["1 bola de fogo","1 bola de fogo","1 fireball","1 bola de fuego","1 palla di fuoco","1 Feuerball"],
+["Mangá","Mangá","Manga","Manga","Manga","Manga"],
+["HQ","BD","Comic","Cómic","Fumetto","Comic"],
+["Livro","Livro","Book","Libro","Libro","Buch"],
+["Escolha em qual status a obra se enquadra.","Escolha em que estado se encontra a obra.","Choose which status fits this title.","Elige en qué estado está la obra.","Scegli lo stato in cui si trova l'opera.","Wähle den passenden Status für das Werk."],
+["Mudar o status de leitura?","Mudar o estado de leitura?","Change reading status?","¿Cambiar el estado de lectura?","Cambiare lo stato di lettura?","Lesestatus ändern?"],
+["Confirmar","Confirmar","Confirm","Confirmar","Conferma","Bestätigen"],
+["Não foi possível salvar. Tente de novo.","Não foi possível guardar. Tente novamente.","Couldn't save. Try again.","No se pudo guardar. Inténtalo de nuevo.","Impossibile salvare. Riprova.","Speichern fehlgeschlagen. Versuch es noch einmal."],
+["Em qual página você está?","Em que página está?","Which page are you on?","¿En qué página estás?","A che pagina sei?","Auf welcher Seite bist du?"],
+["Informe também o número total de páginas da obra para calcular o progresso.","Indique também o número total de páginas da obra para calcular o progresso.","Also enter the total number of pages to calculate your progress.","Indica también el número total de páginas para calcular el progreso.","Indica anche il numero totale di pagine per calcolare l'avanzamento.","Gib auch die Gesamtseitenzahl an, um den Fortschritt zu berechnen."],
+["Página atual","Página atual","Current page","Página actual","Pagina attuale","Aktuelle Seite"],
+["Total de páginas","Total de páginas","Total pages","Total de páginas","Pagine totali","Seiten insgesamt"],
+["Salvar","Guardar","Save","Guardar","Salva","Speichern"],
+["Agora não","Agora não","Not now","Ahora no","Non ora","Nicht jetzt"],
+["Digite o número da página em que você está.","Escreva o número da página em que está.","Enter the page number you're on.","Escribe el número de la página en la que estás.","Inserisci il numero della pagina a cui sei.","Gib die Seite ein, auf der du bist."],
+["Digite o total de páginas da obra.","Escreva o total de páginas da obra.","Enter the total number of pages.","Escribe el total de páginas de la obra.","Inserisci il numero totale di pagine.","Gib die Gesamtseitenzahl ein."],
+["Arraste para avaliar","Arraste para avaliar","Drag to rate","Desliza para valorar","Trascina per valutare","Zum Bewerten ziehen"],
+["Neutro (0)","Neutro (0)","Neutral (0)","Neutral (0)","Neutro (0)","Neutral (0)"],
+["Neutro","Neutro","Neutral","Neutral","Neutro","Neutral"],
+["Avaliação: à esquerda bolas de fogo, à direita estrelas","Avaliação: à esquerda bolas de fogo, à direita estrelas","Rating: fireballs to the left, stars to the right","Valoración: bolas de fuego a la izquierda, estrellas a la derecha","Valutazione: palle di fuoco a sinistra, stelle a destra","Bewertung: links Feuerbälle, rechts Sterne"],
+["Data em que terminou a leitura","Data em que terminou a leitura","Date you finished reading","Fecha en que terminaste la lectura","Data in cui hai finito di leggere","Datum, an dem du fertig gelesen hast"],
+["Seus comentários sobre a obra","Os seus comentários sobre a obra","Your comments on this title","Tus comentarios sobre la obra","I tuoi commenti sull'opera","Deine Kommentare zum Werk"],
+["O que achou?","O que achou?","What did you think?","¿Qué te pareció?","Che ne pensi?","Wie fandest du es?"],
+["Voltar à coleção","Voltar à coleção","Back to collection","Volver a la colección","Torna alla collezione","Zurück zur Sammlung"],
+["Avaliação salva.","Avaliação guardada.","Rating saved.","Valoración guardada.","Valutazione salvata.","Bewertung gespeichert."],
+["Escaneie o código de barras, digite o ISBN ou procure pelo título ou autor.","Leia o código de barras, escreva o ISBN ou procure pelo título ou autor.","Scan the barcode, type the ISBN or search by title or author.","Escanea el código de barras, escribe el ISBN o busca por título o autor.","Scansiona il codice a barre, digita l'ISBN o cerca per titolo o autore.","Scanne den Barcode, gib die ISBN ein oder suche nach Titel oder Autor."],
+["Escanear código de barras","Ler código de barras","Scan barcode","Escanear código de barras","Scansiona codice a barre","Barcode scannen"],
+["Use o código da contracapa que começa com 978 ou 979.","Use o código da contracapa que começa por 978 ou 979.","Use the code on the back cover that starts with 978 or 979.","Usa el código de la contraportada que empieza por 978 o 979.","Usa il codice sul retro che inizia con 978 o 979.","Nutze den Code auf der Rückseite, der mit 978 oder 979 beginnt."],
+["Abrir câmera","Abrir câmara","Open camera","Abrir cámara","Apri fotocamera","Kamera öffnen"],
+["Digitar o ISBN","Escrever o ISBN","Type the ISBN","Escribir el ISBN","Digita l'ISBN","ISBN eingeben"],
+["Buscar","Procurar","Search","Buscar","Cerca","Suchen"],
+["Buscar por título ou autor","Procurar por título ou autor","Search by title or author","Buscar por título o autor","Cerca per titolo o autore","Nach Titel oder Autor suchen"],
+["Título ou autor","Título ou autor","Title or author","Título o autor","Titolo o autore","Titel oder Autor"],
+["Ex.: Vagabond, Neil Gaiman","Ex.: Vagabond, Neil Gaiman","E.g. Vagabond, Neil Gaiman","Ej.: Vagabond, Neil Gaiman","Es.: Vagabond, Neil Gaiman","Z. B. Vagabond, Neil Gaiman"],
+["Cadastrar manualmente","Registar manualmente","Add manually","Registrar manualmente","Inserisci manualmente","Manuell erfassen"],
+["Esse ISBN parece incompleto ou com algum dígito errado. Confira os números.","Esse ISBN parece incompleto ou com algum dígito errado. Verifique os números.","That ISBN looks incomplete or has a wrong digit. Check the numbers.","Ese ISBN parece incompleto o con algún dígito erróneo. Revisa los números.","Questo ISBN sembra incompleto o con una cifra sbagliata. Controlla i numeri.","Diese ISBN scheint unvollständig oder falsch. Prüfe die Ziffern."],
+["Digite pelo menos 2 letras.","Escreva pelo menos 2 letras.","Type at least 2 letters.","Escribe al menos 2 letras.","Digita almeno 2 lettere.","Gib mindestens 2 Buchstaben ein."],
+["Procurando…","A procurar…","Searching…","Buscando…","Ricerca in corso…","Suche läuft…"],
+["Toque na obra certa:","Toque na obra certa:","Tap the right title:","Toca la obra correcta:","Tocca l'opera giusta:","Tippe auf das richtige Werk:"],
+["Preparando…","A preparar…","Preparing…","Preparando…","Preparazione…","Wird vorbereitet…"],
+["Nada encontrado. Tente outras palavras ou cadastre manualmente.","Nada encontrado. Tente outras palavras ou registe manualmente.","Nothing found. Try other words or add it manually.","No se encontró nada. Prueba otras palabras o regístrala manualmente.","Nessun risultato. Prova altre parole o inseriscila manualmente.","Nichts gefunden. Versuch andere Wörter oder erfasse es manuell."],
+["A busca falhou. Confira a internet e tente de novo.","A pesquisa falhou. Verifique a internet e tente novamente.","The search failed. Check your internet connection and try again.","La búsqueda falló. Revisa tu conexión e inténtalo de nuevo.","La ricerca non è riuscita. Controlla la connessione e riprova.","Die Suche ist fehlgeschlagen. Prüfe die Internetverbindung und versuch es noch einmal."],
+["Sem internet. Conecte-se para buscar, ou cadastre manualmente.","Sem internet. Ligue-se para procurar ou registe manualmente.","No internet. Connect to search, or add it manually.","Sin internet. Conéctate para buscar o regístrala manualmente.","Nessuna connessione. Collegati per cercare o inseriscila manualmente.","Kein Internet. Verbinde dich zum Suchen oder erfasse es manuell."],
+["Essa obra já está na sua coleção.","Essa obra já está na sua coleção.","That title is already in your collection.","Esa obra ya está en tu colección.","Quest'opera è già nella tua collezione.","Dieses Werk ist schon in deiner Sammlung."],
+["Sem internet. Os dados serão preenchidos à mão.","Sem internet. Os dados serão preenchidos à mão.","No internet. You'll fill in the details by hand.","Sin internet. Los datos se rellenarán a mano.","Nessuna connessione. I dati andranno inseriti a mano.","Kein Internet. Die Angaben werden von Hand ausgefüllt."],
+["Procurando a obra…","A procurar a obra…","Looking up the title…","Buscando la obra…","Ricerca dell'opera…","Werk wird gesucht…"],
+["Não encontrei esse ISBN. Preencha os dados à mão.","Não encontrei esse ISBN. Preencha os dados à mão.","Couldn't find that ISBN. Fill in the details by hand.","No encontré ese ISBN. Rellena los datos a mano.","ISBN non trovato. Inserisci i dati a mano.","Diese ISBN wurde nicht gefunden. Fülle die Angaben von Hand aus."],
+["Esse código não é um ISBN. Procure o que começa com 978 ou 979.","Esse código não é um ISBN. Procure o que começa por 978 ou 979.","That code isn't an ISBN. Look for the one starting with 978 or 979.","Ese código no es un ISBN. Busca el que empieza por 978 o 979.","Questo codice non è un ISBN. Cerca quello che inizia con 978 o 979.","Dieser Code ist keine ISBN. Suche den, der mit 978 oder 979 beginnt."],
+["Preparando a câmera…","A preparar a câmara…","Starting the camera…","Preparando la cámara…","Avvio della fotocamera…","Kamera wird vorbereitet…"],
+["O app não recebeu permissão para usar a câmera. Libere nas configurações do navegador, ou tire uma foto do código.","A app não recebeu permissão para usar a câmara. Permita nas definições do navegador ou tire uma fotografia do código.","The app wasn't allowed to use the camera. Allow it in your browser settings, or take a photo of the code.","La app no tiene permiso para usar la cámara. Actívalo en la configuración del navegador o toma una foto del código.","L'app non ha il permesso di usare la fotocamera. Consentilo nelle impostazioni del browser o scatta una foto del codice.","Die App darf die Kamera nicht nutzen. Erlaube es in den Browser-Einstellungen oder fotografiere den Code."],
+["Não foi possível abrir a câmera ao vivo. Tente tirar uma foto do código.","Não foi possível abrir a câmara em direto. Tente tirar uma fotografia do código.","Couldn't open the live camera. Try taking a photo of the code.","No se pudo abrir la cámara en directo. Prueba a tomar una foto del código.","Impossibile aprire la fotocamera dal vivo. Prova a scattare una foto del codice.","Die Live-Kamera ließ sich nicht öffnen. Versuch, den Code zu fotografieren."],
+["Lendo o código de barras…","A ler o código de barras…","Reading the barcode…","Leyendo el código de barras…","Lettura del codice a barre…","Barcode wird gelesen…"],
+["Não consegui ler o código. Tente de novo mais perto e sem reflexo, ou digite o ISBN.","Não consegui ler o código. Tente novamente mais perto e sem reflexos, ou escreva o ISBN.","Couldn't read the code. Try again closer and without glare, or type the ISBN.","No pude leer el código. Inténtalo de nuevo más cerca y sin reflejos, o escribe el ISBN.","Non riesco a leggere il codice. Riprova più da vicino e senza riflessi, oppure digita l'ISBN.","Der Code konnte nicht gelesen werden. Versuch es näher und ohne Spiegelung oder gib die ISBN ein."],
+["Não foi possível ler a foto. Tente de novo ou digite o ISBN.","Não foi possível ler a fotografia. Tente novamente ou escreva o ISBN.","Couldn't read the photo. Try again or type the ISBN.","No se pudo leer la foto. Inténtalo de nuevo o escribe el ISBN.","Impossibile leggere la foto. Riprova o digita l'ISBN.","Das Foto konnte nicht gelesen werden. Versuch es noch einmal oder gib die ISBN ein."],
+["Confira os dados","Verifique os dados","Check the details","Revisa los datos","Controlla i dati","Angaben prüfen"],
+["Corrija o que precisar antes de adicionar.","Corrija o que for preciso antes de adicionar.","Fix anything you need before adding.","Corrige lo que haga falta antes de añadir.","Correggi ciò che serve prima di aggiungere.","Korrigiere vor dem Hinzufügen, was nötig ist."],
+["Mude o que precisar e salve.","Altere o que precisar e guarde.","Change what you need and save.","Cambia lo que necesites y guarda.","Modifica ciò che serve e salva.","Ändere, was nötig ist, und speichere."],
+["Procurar capa","Procurar capa","Find cover","Buscar portada","Cerca copertina","Cover suchen"],
+["Procurar outra capa","Procurar outra capa","Find another cover","Buscar otra portada","Cerca un'altra copertina","Anderes Cover suchen"],
+["Ver no Google Imagens","Ver no Google Imagens","View on Google Images","Ver en Google Imágenes","Vedi su Google Immagini","In der Google-Bildersuche ansehen"],
+["Capa da galeria","Capa da galeria","Cover from gallery","Portada de la galería","Copertina dalla galleria","Cover aus der Galerie"],
+["Fotografar capa","Fotografar capa","Photograph cover","Fotografiar portada","Fotografa la copertina","Cover fotografieren"],
+["Nome da obra","Nome da obra","Title","Nombre de la obra","Titolo dell'opera","Werktitel"],
+["Edição (deixe vazio se for a edição comum)","Edição (deixe vazio se for a edição normal)","Edition (leave empty for the regular edition)","Edición (déjalo vacío si es la edición normal)","Edizione (lascia vuoto se è l'edizione normale)","Ausgabe (leer lassen bei der normalen Ausgabe)"],
+["Ex.: Edição de Luxo","Ex.: Edição de Luxo","E.g. Edição de Luxo","Ej.: Edição de Luxo","Es.: Edição de Luxo","Z. B. Edição de Luxo"],
+["Não encontrei o número do volume. Se não for volume único, preencha o campo Volume.","Não encontrei o número do volume. Se não for volume único, preencha o campo Volume.","Couldn't find the volume number. If it isn't a single volume, fill in the Volume field.","No encontré el número de volumen. Si no es un volumen único, rellena el campo Volumen.","Numero del volume non trovato. Se non è un volume unico, compila il campo Volume.","Die Bandnummer wurde nicht gefunden. Wenn es kein Einzelband ist, fülle das Feld Band aus."],
+["Autor original e ilustrador","Autor original e ilustrador","Original author and illustrator","Autor original e ilustrador","Autore originale e illustratore","Originalautor und Zeichner"],
+["Quem editou esta edição","Quem editou esta edição","Who edited this edition","Quién editó esta edición","Chi ha curato questa edizione","Wer diese Ausgabe herausgegeben hat"],
+["AAAA-MM-DD","AAAA-MM-DD","YYYY-MM-DD","AAAA-MM-DD","AAAA-MM-GG","JJJJ-MM-TT"],
+["Adicionar à coleção","Adicionar à coleção","Add to collection","Añadir a la colección","Aggiungi alla collezione","Zur Sammlung hinzufügen"],
+["Sem título","Sem título","Untitled","Sin título","Senza titolo","Ohne Titel"],
+["Sem internet para procurar capas.","Sem internet para procurar capas.","No internet to search for covers.","Sin internet para buscar portadas.","Nessuna connessione per cercare copertine.","Kein Internet für die Cover-Suche."],
+["Procurando capa…","A procurar capa…","Looking for a cover…","Buscando portada…","Ricerca della copertina…","Cover wird gesucht…"],
+["Não achei outra capa. Tente o Google Imagens ou a galeria.","Não encontrei outra capa. Tente o Google Imagens ou a galeria.","Couldn't find another cover. Try Google Images or your gallery.","No encontré otra portada. Prueba Google Imágenes o la galería.","Nessun'altra copertina trovata. Prova Google Immagini o la galleria.","Kein anderes Cover gefunden. Versuch die Google-Bildersuche oder die Galerie."],
+["Não achei a capa automaticamente. Use o Google Imagens ou a galeria.","Não encontrei a capa automaticamente. Use o Google Imagens ou a galeria.","Couldn't find the cover automatically. Use Google Images or your gallery.","No encontré la portada automáticamente. Usa Google Imágenes o la galería.","Copertina non trovata automaticamente. Usa Google Immagini o la galleria.","Das Cover wurde nicht automatisch gefunden. Nutze die Google-Bildersuche oder die Galerie."],
+["Não foi possível usar essa imagem.","Não foi possível usar essa imagem.","Couldn't use that image.","No se pudo usar esa imagen.","Impossibile usare questa immagine.","Dieses Bild kann nicht verwendet werden."],
+["Digite o nome da obra.","Escreva o nome da obra.","Enter the title.","Escribe el nombre de la obra.","Inserisci il titolo dell'opera.","Gib den Werktitel ein."],
+["Já existe outra obra com esse ISBN na coleção.","Já existe outra obra com esse ISBN na coleção.","Another title with that ISBN is already in your collection.","Ya hay otra obra con ese ISBN en la colección.","C'è già un'altra opera con questo ISBN nella collezione.","Es gibt schon ein anderes Werk mit dieser ISBN in der Sammlung."],
+["Alterações salvas.","Alterações guardadas.","Changes saved.","Cambios guardados.","Modifiche salvate.","Änderungen gespeichert."],
+["Escolha o idioma do app.","Escolha o idioma da app.","Choose the app language.","Elige el idioma de la app.","Scegli la lingua dell'app.","Wähle die Sprache der App."],
+["1 obra na coleção","1 obra na coleção","1 title in collection","1 obra en la colección","1 opera nella collezione","1 Werk in der Sammlung"],
+["1 obra selecionada","1 obra selecionada","1 title selected","1 obra seleccionada","1 opera selezionata","1 Werk ausgewählt"],
+["1 obra foi revisada para o novo padrão.","1 obra foi revista para o novo padrão.","1 title was updated to the new format.","1 obra se actualizó al nuevo formato.","1 opera è stata aggiornata al nuovo formato.","1 Werk wurde an das neue Format angepasst."]
+];
+// Frases com números ou nomes no meio: [padrão, pt-PT, inglês, espanhol, italiano, alemão]. $1, $2… são as partes variáveis.
+const P=[
+[/^(\d+) obras na coleção$/,"$1 obras na coleção","$1 titles in collection","$1 obras en la colección","$1 opere nella collezione","$1 Werke in der Sammlung"],
+[/^(\d+) obras selecionadas$/,"$1 obras selecionadas","$1 titles selected","$1 obras seleccionadas","$1 opere selezionate","$1 Werke ausgewählt"],
+[/^(\d+) obras excluídas\.$/,"$1 obras eliminadas.","$1 titles deleted.","$1 obras eliminadas.","$1 opere eliminate.","$1 Werke gelöscht."],
+[/^Excluir “(.+)”\?$/,"Eliminar “$1”?","Delete “$1”?","¿Eliminar «$1»?","Eliminare «$1»?","„$1“ löschen?"],
+[/^Excluir (\d+) obras\?$/,"Eliminar $1 obras?","Delete $1 titles?","¿Eliminar $1 obras?","Eliminare $1 opere?","$1 Werke löschen?"],
+[/^Excluir (.+)$/,"Eliminar $1","Delete $1","Eliminar $1","Elimina $1","$1 löschen"],
+[/^Buscar em (.+)$/,"Procurar em $1","Search $1","Buscar en $1","Cerca in $1","In $1 suchen"],
+[/^Lido em (.+)$/,"Lido em $1","Read on $1","Leído el $1","Letto il $1","Gelesen am $1"],
+[/^Lançamento: (.+)$/,"Lançamento: $1","Released: $1","Publicación: $1","Uscita: $1","Erschienen: $1"],
+[/^(\d+)% lido · página (\d+) de (\d+)$/,"$1% lido · página $2 de $3","$1% read · page $2 of $3","$1% leído · página $2 de $3","$1% letto · pagina $2 di $3","$1 % gelesen · Seite $2 von $3"],
+[/^(\d+)% · página (\d+) de (\d+)$/,"$1% · página $2 de $3","$1% · page $2 of $3","$1% · página $2 de $3","$1% · pagina $2 di $3","$1 % · Seite $2 von $3"],
+[/^(\d+)% lido$/,"$1% lido","$1% read","$1% leído","$1% letto","$1 % gelesen"],
+[/^Progresso de leitura: (\d+)%\.$/,"Progresso de leitura: $1%.","Reading progress: $1%.","Progreso de lectura: $1%.","Avanzamento: $1%.","Lesefortschritt: $1 %."],
+[/^Esta obra tem (\d+) páginas\.$/,"Esta obra tem $1 páginas.","This title has $1 pages.","Esta obra tiene $1 páginas.","Quest'opera ha $1 pagine.","Dieses Werk hat $1 Seiten."],
+[/^A página não pode ser maior que (\d+)\.$/,"A página não pode ser maior do que $1.","The page can't be higher than $1.","La página no puede ser mayor que $1.","La pagina non può superare $1.","Die Seite darf nicht größer als $1 sein."],
+[/^Status atual: (.+)$/,"Estado atual: $1","Current status: $1","Estado actual: $1","Stato attuale: $1","Aktueller Status: $1"],
+[/^Status: (.+)\.$/,"Estado: $1.","Status: $1.","Estado: $1.","Stato: $1.","Status: $1."],
+[/^“(.+)” vai passar de “(.+)” para “(.+)”\. Você pode mudar o status de novo quando quiser\.$/,"“$1” vai passar de “$2” para “$3”. Pode voltar a mudar o estado quando quiser.","“$1” will change from “$2” to “$3”. You can change the status again whenever you like.","«$1» pasará de «$2» a «$3». Puedes volver a cambiar el estado cuando quieras.","«$1» passerà da «$2» a «$3». Puoi cambiare di nuovo lo stato quando vuoi.","„$1“ wechselt von „$2“ zu „$3“. Du kannst den Status jederzeit wieder ändern."],
+[/^(\d+) estrelas$/,"$1 estrelas","$1 stars","$1 estrellas","$1 stelle","$1 Sterne"],
+[/^(\d+) bolas de fogo$/,"$1 bolas de fogo","$1 fireballs","$1 bolas de fuego","$1 palle di fuoco","$1 Feuerbälle"],
+[/^Nenhum título com “(.+)” em ([^()]+) \((.+)\)\.$/,"Nenhum título com “$1” em $2 ($3).","No titles matching “$1” in $2 ($3).","Ningún título con «$1» en $2 ($3).","Nessun titolo con «$1» in $2 ($3).","Kein Titel mit „$1“ in $2 ($3)."],
+[/^Nenhum título com “(.+)” em (.+)\.$/,"Nenhum título com “$1” em $2.","No titles matching “$1” in $2.","Ningún título con «$1» en $2.","Nessun titolo con «$1» in $2.","Kein Titel mit „$1“ in $2."],
+[/^Nenhum título em (.+) com o status “(.+)”\.$/,"Nenhum título em $1 com o estado “$2”.","No titles in $1 with the status “$2”.","Ningún título en $1 con el estado «$2».","Nessun titolo in $1 con lo stato «$2».","Keine Titel in $1 mit dem Status „$2“."],
+[/^Adicionado em (.+?)\. (\d+) outros volumes passaram para (.+)\.$/,"Adicionado em $1. $2 outros volumes passaram para $3.","Added to $1. $2 other volumes changed to $3.","Añadido a $1. $2 volúmenes más pasaron a $3.","Aggiunto a $1. Altri $2 volumi sono passati a $3.","Zu $1 hinzugefügt. $2 weitere Bände wurden zu $3."],
+[/^Adicionado em (.+?)\. 1 outro volume passou para (.+)\.$/,"Adicionado em $1. 1 outro volume passou para $2.","Added to $1. 1 other volume changed to $2.","Añadido a $1. 1 volumen más pasó a $2.","Aggiunto a $1. Un altro volume è passato a $2.","Zu $1 hinzugefügt. 1 weiterer Band wurde zu $2."],
+[/^Alterações salvas\. (\d+) outros volumes passaram para (.+)\.$/,"Alterações guardadas. $1 outros volumes passaram para $2.","Changes saved. $1 other volumes changed to $2.","Cambios guardados. $1 volúmenes más pasaron a $2.","Modifiche salvate. Altri $1 volumi sono passati a $2.","Änderungen gespeichert. $1 weitere Bände wurden zu $2."],
+[/^Alterações salvas\. 1 outro volume passou para (.+)\.$/,"Alterações guardadas. 1 outro volume passou para $1.","Changes saved. 1 other volume changed to $1.","Cambios guardados. 1 volumen más pasó a $1.","Modifiche salvate. Un altro volume è passato a $1.","Änderungen gespeichert. 1 weiterer Band wurde zu $1."],
+[/^Adicionado em (.+?)\.$/,"Adicionado em $1.","Added to $1.","Añadido a $1.","Aggiunto a $1.","Zu $1 hinzugefügt."],
+[/^Vai aparecer como: (.+)$/,"Vai aparecer como: $1","Will appear as: $1","Aparecerá como: $1","Apparirà come: $1","Wird angezeigt als: $1"],
+[/^Dados de: (.+)\. Confira antes de salvar\.$/,"Dados de: $1. Verifique antes de guardar.","Data from: $1. Check before saving.","Datos de: $1. Revísalos antes de guardar.","Dati da: $1. Controlla prima di salvare.","Daten von: $1. Vor dem Speichern prüfen."],
+[/^ISBN lido: (.+)$/,"ISBN lido: $1","ISBN read: $1","ISBN leído: $1","ISBN letto: $1","ISBN gelesen: $1"],
+[/^Sincronizado com (.+)\.$/,"Sincronizado com $1.","Synced with $1.","Sincronizado con $1.","Sincronizzato con $1.","Synchronisiert mit $1."],
+[/^Conectado como (.*)\. Sua coleção fica salva na nuvem e aparece em qualquer aparelho em que você entrar com esta conta\.$/,"Sessão iniciada como $1. A sua coleção fica guardada na nuvem e aparece em qualquer dispositivo onde iniciar sessão com esta conta.","Signed in as $1. Your collection is saved in the cloud and shows up on any device where you sign in with this account.","Sesión iniciada como $1. Tu colección se guarda en la nube y aparece en cualquier dispositivo donde inicies sesión con esta cuenta.","Accesso effettuato come $1. La tua collezione è salvata nel cloud e compare su qualsiasi dispositivo in cui accedi con questo account.","Angemeldet als $1. Deine Sammlung ist in der Cloud gespeichert und erscheint auf jedem Gerät, auf dem du dich mit diesem Konto anmeldest."],
+[/^Backup restaurado: (\d+) obras\.$/,"Cópia de segurança restaurada: $1 obras.","Backup restored: $1 titles.","Copia restaurada: $1 obras.","Backup ripristinato: $1 opere.","Sicherung wiederhergestellt: $1 Werke."],
+[/^(\d+) obras deste aparelho foram enviadas para sua conta\.$/,"$1 obras deste dispositivo foram enviadas para a sua conta.","$1 titles from this device were sent to your account.","Se enviaron $1 obras de este dispositivo a tu cuenta.","$1 opere di questo dispositivo sono state inviate al tuo account.","$1 Werke von diesem Gerät wurden an dein Konto gesendet."],
+[/^(\d+) obras foram revisadas para o novo padrão\.$/,"$1 obras foram revistas para o novo padrão.","$1 titles were updated to the new format.","$1 obras se actualizaron al nuevo formato.","$1 opere sono state aggiornate al nuovo formato.","$1 Werke wurden an das neue Format angepasst."],
+[/^Capa de (.+)$/,"Capa de $1","Cover of $1","Portada de $1","Copertina di $1","Cover von $1"]
+];
+const LL=["pt-PT","en","es","it","de"];
+LL.forEach((l,i)=>{I18N[l]={};for(const r of T)I18N[l][r[0]]=r[i+1]});
+for(const r of P){const t={};LL.forEach((l,i)=>t[l]=r[i+1]);PAT.push([r[0],t])}
+
+function trCore(core){
+  const d=I18N[LANG];if(!d)return null;
+  if(Object.prototype.hasOwnProperty.call(d,core))return d[core];
+  for(const [re,t] of PAT){const m=core.match(re);if(m){const tpl=t[LANG];if(tpl==null)return null;return tpl.replace(/\$(\d)/g,(_,i)=>{const g=m[+i]??"";return Object.prototype.hasOwnProperty.call(d,g)?d[g]:g})}}
+  return null;
+}
+function tr(str){if(LANG==="pt-BR"||!str)return str;const m=String(str).match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return str;const o=trCore(m[2]);return o==null?str:m[1]+o+m[3]}
+const TA=["placeholder","aria-label","title","alt"];
+const noTr=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest('[translate="no"],script,style,textarea')};
+function trText(n){if(noTr(n))return;if(n.__o===undefined||n.data!==n.__v)n.__o=n.data;const v=tr(n.__o);n.__v=v;if(n.data!==v)n.data=v}
+function trAttr(el,a){if(noTr(el)||!el.hasAttribute(a))return;el.__ao=el.__ao||{};el.__av=el.__av||{};const cur=el.getAttribute(a);if(el.__ao[a]===undefined||cur!==el.__av[a])el.__ao[a]=cur;const v=tr(el.__ao[a]);el.__av[a]=v;if(cur!==v)el.setAttribute(a,v)}
+function trTree(root){
+  if(!root)return;
+  if(root.nodeType===3){trText(root);return}
+  if(root.nodeType!==1)return;
+  TA.forEach(a=>trAttr(root,a));
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
+  for(let n=w.nextNode();n;n=w.nextNode()){if(n.nodeType===3)trText(n);else TA.forEach(a=>trAttr(n,a))}
+}
+new MutationObserver(ms=>{for(const m of ms){
+  if(m.type==="childList")m.addedNodes.forEach(trTree);
+  else if(m.type==="characterData")trText(m.target);
+  else if(m.type==="attributes")trAttr(m.target,m.attributeName);
+}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TA});
+document.documentElement.lang=LANG==="en"?"en":LANG;
+function setLang(c){
+  if(!LCODE[c])return;LANG=c;LS.set("estante.lang",c);
+  document.documentElement.lang=c==="en"?"en":c;
+  trTree(document.body);
+  if(["list","info","detail","status"].includes(view))render();
+}
+function rLang(){
+  main.innerHTML=`<div class="pad"><h2 class="screen-h">Idioma</h2><p class="lead">Escolha o idioma do app.</p>
+    <div class="langlist" role="radiogroup" aria-label="Idioma">${LANGS.map(([c,n])=>`<button role="radio" aria-checked="${c===LANG}" class="stp${c===LANG?" on":""}" data-l="${c}"><span class="stn" translate="no">${n}</span>${c===LANG?'<span class="tick" aria-hidden="true">✔</span>':""}</button>`).join("")}</div></div>`;
+  main.querySelectorAll("[data-l]").forEach(x=>x.onclick=async()=>{
+    setLang(x.dataset.l);
+    if(profile&&profile.lang!==LANG){try{await saveProfile({...profile,lang:LANG})}catch(e){}}
+    rLang();
+  });
+}
+
+/* =========================================================
+   Tela de abertura: a estante enche (pelo menos 3 ciclos) até o app ficar pronto
+   ========================================================= */
+const splash=(()=>{
+  const el=$("splash"),bks=[...document.querySelectorAll("#bks .bk")],shelf=$("shelf"),txt=$("stext");
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let n=0,cycles=0,ready=false,done=false,timer=0;
+  const pulse=x=>{x.classList.remove("pulse");x.getBoundingClientRect();x.classList.add("pulse")};
+  const finish=()=>{if(done)return;done=true;clearInterval(timer);el.classList.add("out");setTimeout(()=>el.remove(),450)};
+  const tick=()=>{
+    if(n>=bks.length){bks.forEach(b=>b.classList.remove("in"));n=0}
+    bks[n++].classList.add("in");pulse(shelf);pulse(txt);cycles++;
+    if(ready&&cycles>=3)setTimeout(finish,520);
+  };
+  if(calm){bks.forEach(b=>b.classList.add("in"));cycles=3}else{tick();timer=setInterval(tick,700)}
+  setTimeout(()=>{ready=true;finish()},20000);
+  return{ready(){if(ready)return;ready=true;if(calm)setTimeout(finish,500);else if(cycles>=3)setTimeout(finish,300)}};
+})();
 
 /* =========================================================
    Navegação (com o botão voltar do celular)
    ========================================================= */
 let view="list",tab="manga",detailId=null,editId=null,draft=null,query="",listY=0,ignorePop=false;
-let layout=LS.get("estante.layout")==="grid"?"grid":"list";
+let layout=LS.get("estante.layout")==="list"?"list":"grid";
 let selMode=false;const sel=new Set();
-const BACK_VIEWS=["add","edit","detail","info"];
+const BACK_VIEWS=["add","edit","detail","info","status","lang"];
 const hs=()=>history.state||{};
 const scanOpen=()=>!$("scanner").classList.contains("hide");
 const menuOpen=()=>$("drawer").classList.contains("on");
@@ -629,7 +1100,7 @@ function goBack(){if((hs().d||0)>0&&!hs().ov)history.back();else home()}
 function home(){closeAllUI();const s=hs();const n=(s.d||0)+(s.ov||0);
   if(n>0){history.go(-n);return}
   setView("list");history.replaceState({v:"list",d:0},"");render();window.scrollTo(0,listY)}
-function resetTo(v){view=v;history.replaceState({v,d:0},"");render();window.scrollTo(0,0)}
+function resetTo(v){view=v;history.replaceState({v,d:0},"");render();window.scrollTo(0,0);splash.ready()}
 // menus, pop-ups, câmera e seleção ficam no histórico: o voltar do celular fecha o que estiver aberto por cima
 function pushOverlay(){history.pushState({...hs(),ov:(hs().ov||0)+1},"")}
 function popOverlay(n=1){if((hs().ov||0)>=n){ignorePop=true;history.go(-n)}}
@@ -664,11 +1135,11 @@ function paintDrawer(){
   a.style.backgroundImage=u?`url("${u.replace(/"/g,"%22")}")`:"";a.textContent=u?"":(profile?.name||"?").trim().charAt(0).toUpperCase();
   $("dName").textContent=profile?.name||"";
   $("dCount").textContent=books.length+(books.length===1?" obra na coleção":" obras na coleção");
-  document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("cur",b.dataset.go===view||(["detail","edit","info"].includes(view)&&b.dataset.go==="list")));
+  document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("cur",b.dataset.go===view||(["detail","edit","info","status"].includes(view)&&b.dataset.go==="list")));
   $("syncNote").textContent=mode==="cloud"?`Sincronizado com ${user?.email||"sua conta Google"}.`:"Seus dados ficam só neste aparelho. Entre com Google em Meu perfil para sincronizar.";
 }
 function paintHeader(){
-  const titles={profile:"Meu perfil",list:"Minha coleção",add:"Adicionar obra",detail:"Avaliar obra",onboard:"Bem-vindo",edit:"Editar obra",info:"Detalhes da obra"};
+  const titles={profile:"Meu perfil",list:"Minha coleção",add:"Adicionar obra",detail:"Avaliar obra",onboard:"Bem-vindo",edit:"Editar obra",info:"Detalhes da obra",status:"Status de leitura",lang:"Idioma"};
   const back=BACK_VIEWS.includes(view),selecting=view==="list"&&selMode;
   $("backBtn").classList.toggle("hide",!back||selecting);$("menuBtn").classList.toggle("hide",back||selecting);$("selX").classList.toggle("hide",!selecting);
   $("title").textContent=selecting?(sel.size===1?"1 obra selecionada":`${sel.size} obras selecionadas`):(titles[view]||"");
@@ -677,7 +1148,7 @@ function render(){
   $("topbar").classList.toggle("hide",view==="onboard"||view==="login");
   if(view!=="list"){removeAz();if(selMode)exitSelectUI()}
   paintHeader();paintDrawer();
-  ({login:rLogin,onboard:()=>rProfile(true),profile:()=>rProfile(false),list:()=>rList(),detail:rDetail,info:rInfo,add:rAdd,edit:rEdit})[view]();
+  ({login:rLogin,onboard:()=>rProfile(true),profile:()=>rProfile(false),list:()=>rList(),detail:rDetail,info:rInfo,status:rStatus,lang:rLang,add:rAdd,edit:rEdit})[view]();
 }
 
 /* =========================================================
@@ -706,6 +1177,7 @@ function rProfile(first){
   const acc=fb?(mode==="cloud"?`<div class="box" style="margin-top:28px"><h3>Conta</h3><p class="note">Conectado como ${esc(user?.email||"")}. Sua coleção fica salva na nuvem e aparece em qualquer aparelho em que você entrar com esta conta.</p><button type="button" class="btn alt" id="outBtn">Sair da conta</button></div>`
     :`<div class="box" style="margin-top:28px"><h3>Conta</h3><p class="note">Entre com Google para guardar a coleção na nuvem e acessar de outros aparelhos. O que já está neste aparelho vai junto.</p><button type="button" class="btn gbtn" id="inBtn">${GLOGO} Entrar com Google</button></div>`):"";
   main.innerHTML=`<form class="pad" id="pForm" novalidate>
+    ${first?`<label class="field langpick"><span>Idioma / Language</span><select id="pLang">${LANGS.map(([c,n])=>`<option value="${c}" ${c===LANG?"selected":""} translate="no">${n}</option>`).join("")}</select></label>`:""}
     ${first?`<h2 class="screen-h">Crie seu perfil</h2><p class="lead">Conte um pouco sobre você e suas leituras. Dá para mudar tudo depois.</p>`:`<h2 class="screen-h">Meu perfil</h2><p class="lead">Edite suas informações quando quiser.</p>`}
     <div class="photoPick"><div class="avatar" id="pAv"></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn alt" id="pPhotoBtn">${pPhoto?"Trocar foto":"Adicionar foto"}</button><button type="button" class="btn alt ${pPhoto?"":"hide"}" id="pPhotoDel">Remover</button></div></div>
     <label class="field"><span>Nome</span><input id="pName" autocomplete="name" value="${esc(p.name)}" required></label>
@@ -713,13 +1185,14 @@ function rProfile(first){
       <label class="field"><span>Data de nascimento</span><input id="pBirth" type="date" max="${todayISO()}" value="${esc(p.birth)}"></label>
       <label class="field"><span>Idade</span><input id="pAge" type="number" min="0" max="130" inputmode="numeric" value="${esc(p.age)}"></label>
     </div>
-    <div class="field"><span>Preferências de leitura</span><div class="chips" id="pPrefs">${PREFS.map(x=>`<button type="button" class="chip" aria-pressed="${(p.prefs||[]).includes(x)}">${esc(x)}</button>`).join("")}</div></div>
+    <div class="field"><span>Preferências de leitura</span><div class="chips" id="pPrefs">${PREFS.map(x=>`<button type="button" class="chip" data-v="${esc(x)}" aria-pressed="${(p.prefs||[]).includes(x)}">${esc(x)}</button>`).join("")}</div></div>
     <label class="field"><span>Outras preferências (autores, séries, gêneros)</span><input id="pPrefText" value="${esc(p.prefText)}" placeholder="Ex.: Naoki Urasawa, Machado de Assis"></label>
     <button class="btn full" id="pSave">${first?"Criar perfil e começar":"Salvar alterações"}</button>
     ${first?"":acc+`<div class="box"><h3>Backup da coleção</h3><p class="note">Um arquivo com toda a coleção, para guardar onde quiser.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn alt" id="bkOut">Salvar backup</button><button type="button" class="btn alt" id="bkIn">Restaurar backup</button></div></div><p class="ver">Minha estante (${VERSION})</p>`}
   </form>`;
   const paintAv=()=>{const a=$("pAv");a.style.backgroundImage=pPhoto?`url("${pPhoto.replace(/"/g,"%22")}")`:"";a.textContent=pPhoto?"":($("pName").value||"?").trim().charAt(0).toUpperCase()||"?"};paintAv();
   $("pName").oninput=paintAv;
+  if($("pLang"))$("pLang").onchange=e=>setLang(e.target.value);
   $("pBirth").onchange=e=>{const a=ageFrom(e.target.value);if(a!=="")$("pAge").value=a};
   $("pPrefs").onclick=e=>{const b=e.target.closest(".chip");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
   $("pPhotoBtn").onclick=()=>pickFile("fileImg",async f=>{try{pPhoto=await photoData(f,360);paintAv();$("pPhotoBtn").textContent="Trocar foto";$("pPhotoDel").classList.remove("hide")}catch(e){toast("Não foi possível carregar a foto.")}});
@@ -730,7 +1203,7 @@ function rProfile(first){
   $("pForm").onsubmit=async e=>{
     e.preventDefault();const name=$("pName").value.trim();
     if(!name){toast("Digite seu nome.");$("pName").focus();return}
-    const np={name,age:$("pAge").value,birth:$("pBirth").value,prefs:[...document.querySelectorAll("#pPrefs .chip[aria-pressed=true]")].map(b=>b.textContent),prefText:$("pPrefText").value.trim(),photo:pPhoto};
+    const np={name,age:$("pAge").value,birth:$("pBirth").value,prefs:[...document.querySelectorAll("#pPrefs .chip[aria-pressed=true]")].map(b=>b.dataset.v),prefText:$("pPrefText").value.trim(),lang:LANG,photo:pPhoto};
     try{await saveProfile(np);toast(first?"Perfil criado!":"Perfil salvo.");first?resetTo("list"):render()}catch(err){toast("Não foi possível salvar. Tente de novo.")}
   };
 }
@@ -753,7 +1226,8 @@ const AZ=["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 const STATUS=[["nao","Leitura não iniciada"],["lendo","Em leitura"],["lido","Lidos"],["abandonado","Leitura abandonada"]];
 const STN=Object.fromEntries(STATUS);
 const statusOf=b=>STN[b.status]?b.status:(b.finishedAt?"lido":"nao");
-const dotHTML=b=>{const k=statusOf(b);return`<span class="dot st-${k}" title="${STN[k]}" aria-label="${STN[k]}"></span>`};
+const progressOf=b=>{const p=+b.pages,g=+b.page||0;return p>0?Math.round(Math.min(g,p)/p*100):null};
+const dotHTML=b=>{const k=statusOf(b),p=k==="lendo"?progressOf(b):null;return`<span class="dot st-${k}" title="${STN[k]}" aria-label="${STN[k]}"></span>${p!=null?`<span class="pct" aria-label="${p}% lido">${p}%</span>`:""}`};
 const ICON_SHELF='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 21.5h19M3 3.5v18M21 3.5v18"/><rect x="5" y="7" width="2.6" height="14" rx=".4" fill="currentColor" stroke="none"/><rect x="8.3" y="5" width="2.6" height="16" rx=".4" fill="currentColor" stroke="none"/><rect x="11.6" y="8" width="2.4" height="13" rx=".4" fill="currentColor" stroke="none"/><path d="M15 9.2l2.5-.7 2.9 12.4-2.5.6z" fill="currentColor" stroke="none"/></svg>';
 let stFilter="all";
 const ICON_GRID='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>';
@@ -777,13 +1251,13 @@ function rList(keep){
     const ap=selMode?` aria-pressed="${on}"`:"";
     if(layout==="grid")return`<li${la}><button class="gitem${on?" sel":""}" data-id="${esc(b.id)}" aria-label="${esc(b.title)}"${ap}>${coverHTML(b,"g")}${badgeHTML(b.rating)}${chk(b.id)}${dotHTML(b)}</button></li>`;
     const noVol=b.category!=="livro"&&!volOf(b)&&seriesCount[norm(seriesOf(b))]>1;
-    return`<li${la}><button class="item${on?" sel":""}" data-id="${esc(b.id)}"${ap}>${coverHTML(b)}${chk(b.id)}${dotHTML(b)}<div style="flex:1;padding-right:14px"><h3>${esc(b.title)}</h3><p class="meta one">${esc(b.author||"Autor desconhecido")}</p><p class="meta">${b.releaseDate?"Lançamento: "+fmtDate(b.releaseDate):""}</p>${noVol?`<p class="meta warn">Volume sem número: toque na obra e em Editar informações</p>`:""}<div class="rate">${scoreHTML(b.rating)}${b.finishedAt?`<span class="meta" style="margin:0">Lido em ${fmtDate(b.finishedAt)}</span>`:""}${b.rating==null&&!b.finishedAt?`<span class="meta" style="margin:0">Ainda não avaliado</span>`:""}</div></div></button><button class="swdel" data-del="${esc(b.id)}" aria-label="Excluir ${esc(b.title)}" tabindex="-1">${ICON_TRASH}</button></li>`}).join("");
+    return`<li${la}><button class="item${on?" sel":""}" data-id="${esc(b.id)}"${ap}>${coverHTML(b)}${chk(b.id)}${dotHTML(b)}<div style="flex:1;padding-right:14px"><h3 translate="no">${esc(b.title)}</h3><p class="meta one"${b.author?' translate="no"':""}>${esc(b.author||"Autor desconhecido")}</p><p class="meta">${b.releaseDate?"Lançamento: "+fmtDate(b.releaseDate):""}</p>${noVol?`<p class="meta warn">Volume sem número: toque na obra e em Editar informações</p>`:""}<div class="rate">${scoreHTML(b.rating)}${b.finishedAt?`<span class="meta" style="margin:0">Lido em ${fmtDate(b.finishedAt)}</span>`:""}${b.rating==null&&!b.finishedAt?`<span class="meta" style="margin:0">Ainda não avaliado</span>`:""}</div></div></button><button class="swdel" data-del="${esc(b.id)}" aria-label="Excluir ${esc(b.title)}" tabindex="-1">${ICON_TRASH}</button></li>`}).join("");
   const hadFocus=document.activeElement?.id==="lq";
   const catName=CATS.find(c=>c[0]===tab)[1];
   main.innerHTML=`<div class="listhead"><div class="stbar" role="group" aria-label="Filtrar por status de leitura"><button class="stf${stFilter==="all"?" on":""}" data-sf="all" aria-pressed="${stFilter==="all"}" aria-label="Toda a coleção" title="Toda a coleção">${ICON_SHELF}</button>${STATUS.map(([k,n])=>`<button class="stf${stFilter===k?" on":""}" data-sf="${k}" aria-pressed="${stFilter===k}" aria-label="${n}" title="${n}"><span class="dot big st-${k}"></span></button>`).join("")}<span class="stlabel">${stFilter==="all"?"Toda a coleção":STN[stFilter]}</span></div><div class="tabs" role="tablist">${CATS.map(([k,n])=>`<button role="tab" data-t="${k}" class="${k===tab?"cur":""}" aria-selected="${k===tab}">${n} <small>(${cnt(k)})</small></button>`).join("")}</div>
     <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="lq" type="search" placeholder="Buscar em ${esc(catName)}" value="${esc(query)}" aria-label="Buscar título na lista" autocomplete="off"><button id="lqx" class="${query?"":"hide"}" aria-label="Limpar busca">×</button></div></div>
   ${arr.length?`<ul class="${layout==="grid"?"grid":"list"}">${items}</ul>`
-  :`<div class="empty">${query?`<p>Nenhum título com “${esc(query)}” em ${esc(catName)}${stFilter!=="all"?" ("+esc(STN[stFilter])+")":""}.</p>`:stFilter!=="all"?`<p>Nenhum título em ${esc(catName)} com o status “${esc(STN[stFilter])}”.</p>`:`<p>Nenhum ${esc(CATN[tab].toLowerCase())} na coleção ainda.</p><button class="btn" id="emptyAdd">Adicionar obra</button>`}</div>`}
+  :`<div class="empty">${query?`<p>Nenhum título com “${esc(query)}” em ${esc(catName)}${stFilter!=="all"?" ("+esc(STN[stFilter])+")":""}.</p>`:stFilter!=="all"?`<p>Nenhum título em ${esc(catName)} com o status “${esc(STN[stFilter])}”.</p>`:`<p>${{manga:"Nenhum mangá na coleção ainda.",hq:"Nenhuma HQ na coleção ainda.",livro:"Nenhum livro na coleção ainda."}[tab]}</p><button class="btn" id="emptyAdd">Adicionar obra</button>`}</div>`}
   ${selMode?`<button class="fab3" id="trashBtn" aria-label="Excluir as obras selecionadas" title="Excluir selecionadas">${ICON_TRASH}</button>`:""}
   <button class="fab2" id="layBtn" aria-label="${layout==="grid"?"Ver em lista":"Ver em grade"}" title="${layout==="grid"?"Ver em lista":"Ver em grade"}">${layout==="grid"?ICON_LIST:ICON_GRID}</button>
   <button class="fab" id="fab" aria-label="Adicionar obra">+</button>`;
@@ -850,24 +1324,54 @@ function closeSwipe(){swOpen?.classList.remove("swiped");swOpen=null}
 document.addEventListener("pointerdown",e=>{if(swOpen&&!swOpen.contains(e.target))closeSwipe()},true);
 addEventListener("scroll",()=>{if(swOpen)closeSwipe()},{passive:true});
 
-/* ---------- pop-up de confirmação ---------- */
-let modalOpen=false;
-function closeModalUI(){$("modal").classList.add("hide");modalOpen=false}
+/* ---------- pop-up central (confirmações e campos) ---------- */
+let modalOpen=false,mState=null;
+function closeModalUI(){$("modal").classList.add("hide");modalOpen=false;mState=null}
 function closeModal(){closeModalUI();popOverlay()}
+// o.onYes(valores) fecha ou encadeia outro pop-up; se devolver um texto, ele aparece como erro e o pop-up continua aberto
+function openModal(o){
+  mState=o;
+  $("mT").textContent=o.title;$("mP").textContent=o.text||"";$("mErr").textContent="";
+  $("mF").innerHTML=(o.fields||[]).map(f=>`<label class="field"><span>${esc(f.label)}</span><input id="${f.id}" inputmode="numeric" autocomplete="off" value="${esc(f.value??"")}" aria-describedby="mErr"></label>`).join("");
+  $("mYes").textContent=o.yes||"Confirmar";$("mNo").textContent=o.no||"Cancelar";
+  $("mYes").className="btn"+(o.danger?" danger":"");
+  if(!modalOpen){$("modal").classList.remove("hide");modalOpen=true;pushOverlay()}
+  const first=(o.fields||[])[0];setTimeout(()=>{if(first)$(first.id)?.focus();else $("mNo").focus()},40);
+  $("mF").querySelectorAll("input").forEach(x=>{x.oninput=()=>{$("mErr").textContent=""};x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("mYes").click()}}});
+  $("mNo").onclick=()=>{if(o.onNo)o.onNo();else closeModal()};
+  $("mYes").onclick=async()=>{const v={};(o.fields||[]).forEach(f=>v[f.id]=$(f.id).value.trim());const r=await o.onYes(v);if(typeof r==="string"&&mState===o)$("mErr").textContent=r};
+}
 function confirmDelete(ids){
   ids=ids.filter(id=>books.some(b=>b.id===id));if(!ids.length)return;
   const n=ids.length,one=n===1;
-  $("mT").textContent=one?`Excluir “${books.find(b=>b.id===ids[0]).title}”?`:`Excluir ${n} obras?`;
-  $("mP").textContent=one?"Ao excluir, a obra sairá permanentemente da coleção junto com a avaliação, data de leitura e os comentários. Não dá para desfazer."
-    :"Ao excluir, as obras sairão permanentemente da coleção junto com as avaliações, data de leitura e os comentários. Não dá para desfazer.";
-  $("modal").classList.remove("hide");modalOpen=true;pushOverlay();
-  setTimeout(()=>$("mNo").focus(),30);
-  $("mNo").onclick=closeModal;
-  $("mYes").onclick=async()=>{
-    const levels=1+(selMode?1:0);closeModalUI();if(selMode)exitSelectUI();closeSwipe();popOverlay(levels);
-    try{for(const id of ids)await removeBook(id);toast(one?"Obra excluída.":`${n} obras excluídas.`)}catch(e){toast("Não foi possível excluir tudo. Tente de novo.")}
-    rList(true);paintDrawer();
-  };
+  openModal({danger:true,yes:"Excluir",no:"Cancelar",
+    title:one?`Excluir “${books.find(b=>b.id===ids[0]).title}”?`:`Excluir ${n} obras?`,
+    text:one?"Ao excluir, a obra sairá permanentemente da coleção junto com a avaliação, data de leitura e os comentários. Não dá para desfazer."
+      :"Ao excluir, as obras sairão permanentemente da coleção junto com as avaliações, data de leitura e os comentários. Não dá para desfazer.",
+    onYes:async()=>{
+      const levels=1+(selMode?1:0);closeModalUI();if(selMode)exitSelectUI();closeSwipe();popOverlay(levels);
+      try{for(const id of ids)await removeBook(id);toast(one?"Obra excluída.":`${n} obras excluídas.`)}catch(e){toast("Não foi possível excluir tudo. Tente de novo.")}
+      rList(true);paintDrawer();
+    }});
+}
+// pergunta em qual página o leitor está (e o total de páginas, se a obra ainda não tiver)
+function askProgress(id,done){
+  const b=books.find(x=>x.id===id);if(!b){done?.(false);return}
+  const need=!(+b.pages>0);
+  openModal({yes:"Salvar",no:"Agora não",
+    title:"Em qual página você está?",
+    text:need?"Informe também o número total de páginas da obra para calcular o progresso.":`Esta obra tem ${b.pages} páginas.`,
+    fields:[{id:"mPage",label:"Página atual",value:b.page||""},...(need?[{id:"mPages",label:"Total de páginas",value:""}]:[])],
+    onNo:()=>done?.(false),
+    onYes:async v=>{
+      const pages=need?parseInt(v.mPages,10):+b.pages,page=parseInt(v.mPage,10);
+      if(!(page>=0))return"Digite o número da página em que você está.";
+      if(!(pages>0))return"Digite o total de páginas da obra.";
+      if(page>pages)return`A página não pode ser maior que ${pages}.`;
+      const cur=books.find(x=>x.id===id)||b;
+      try{await saveBook({...cur,page,pages,pageAt:Date.now()});toast(`Progresso de leitura: ${Math.round(page/pages*100)}%.`)}catch(e){toast("Não foi possível salvar. Tente de novo.");return}
+      done?.(true);
+    }});
 }
 
 /* ---------- capa em tela cheia ---------- */
@@ -892,31 +1396,66 @@ const STAR_BTN='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentCol
 function rInfo(){
   const b=books.find(x=>x.id===detailId);if(!b){home();return}
   const row=(k,v)=>v?`<div class="irow"><dt>${k}</dt><dd>${v}</dd></div>`:"";
-  const r=b.rating;
+  const r=b.rating,st=statusOf(b),pr=progressOf(b);
   const rate=r==null||r===""?"Ainda não avaliado":`${scoreHTML(r)} <span class="meta" style="margin:0 0 0 6px">${+r===0?"neutro":+r>0?(Math.abs(r)>1?"estrelas":"estrela"):(Math.abs(r)>1?"bolas de fogo":"bola de fogo")}</span>`;
+  const prog=st==="lendo"?`<div class="prog">${pr!=null?`<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr}"><i style="width:${pr}%"></i></div><p class="meta">${pr}% lido · página ${+b.page||0} de ${b.pages}</p>`:`<p class="meta">Progresso ainda não informado</p>`}<button class="btn alt sm" id="iProg">Atualizar progresso de leitura</button></div>`:"";
   main.innerHTML=`<div class="pad">
-    <div class="dtop">${coverSrc(b)?`<button class="covbtn" id="iCov" aria-label="Ver a capa em tela cheia">${coverHTML(b,"big")}<span class="zoom" aria-hidden="true">⤢</span></button>`:coverHTML(b,"big")}<div><h2>${esc(b.title)}</h2><p class="meta">${esc(b.author||"Autor desconhecido")}</p></div></div>
-    <div class="actions2"><button class="btn" id="iRate">${STAR_BTN} Avaliar</button><button class="btn alt" id="iEdit">Editar informações</button></div>
-    <div class="stpick" role="radiogroup" aria-label="Status de leitura">${STATUS.map(([k,n])=>`<button role="radio" aria-checked="${statusOf(b)===k}" class="stp${statusOf(b)===k?" on":""}" data-st="${k}"><span class="dot big st-${k}"></span>${n}</button>`).join("")}</div>
+    <div class="dtop">${coverSrc(b)?`<button class="covbtn" id="iCov" aria-label="Ver a capa em tela cheia">${coverHTML(b,"big")}<span class="zoom" aria-hidden="true">⤢</span></button>`:coverHTML(b,"big")}<div style="flex:1"><h2 translate="no">${esc(b.title)}</h2><p class="meta"${b.author?' translate="no"':""}>${esc(b.author||"Autor desconhecido")}</p>${prog}</div></div>
+    <div class="actions3">
+      <button class="tile" id="iRate">${STAR_BTN}<span>Avaliar</span></button>
+      <button class="tile" id="iEdit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Editar informações</span></button>
+      <button class="tile" id="iStatus"><span class="dot big st-${st}"></span><span>Status de leitura</span></button>
+    </div>
     <dl class="info">
+      <div class="irow"><dt>Status</dt><dd><span style="display:inline-flex;align-items:center;gap:8px"><span class="dot st-${st}" style="position:static;flex:none"></span>${STN[st]}</span></dd></div>
+      ${st==="lendo"&&pr!=null?row("Progresso",`${pr}% · página ${+b.page||0} de ${b.pages}`):""}
       ${row("Autores",esc(b.author))}
       ${row("Editor chefe da versão",esc(b.editorChief))}
       ${row("Edição",esc(edOf(b)))}
       ${b.category!=="livro"||volOf(b)?row("Volume",esc(volOf(b)||"Único")):""}
+      ${row("Número de páginas",b.pages?esc(String(b.pages)):"")}
       ${row("Editora",esc(b.publisher))}
       ${row("Lançamento",fmtDate(b.releaseDate))}
       ${row("Categoria",esc(CATN[b.category]))}
       ${row("ISBN",esc(b.isbn))}
       <div class="irow"><dt>Avaliação</dt><dd>${rate}</dd></div>
       ${row("Leitura finalizada em",fmtDate(b.finishedAt))}
-      <div class="irow"><dt>Status</dt><dd><span style="display:inline-flex;align-items:center;gap:8px"><span class="dot st-${statusOf(b)}" style="position:static;flex:none"></span>${STN[statusOf(b)]}</span></dd></div>
     </dl>
-    ${b.comment?`<h3 class="ih">Seus comentários</h3><p class="icom">${esc(b.comment)}</p>`:""}
+    ${b.comment?`<h3 class="ih">Seus comentários</h3><p class="icom" translate="no">${esc(b.comment)}</p>`:""}
   </div>`;
   $("iRate").onclick=()=>nav("detail",{id:b.id});
-  main.querySelectorAll("[data-st]").forEach(x=>x.onclick=async()=>{const k=x.dataset.st;if(statusOf(b)===k&&b.status)return;const cur=books.find(y=>y.id===b.id)||b;try{await saveBook({...cur,status:k});toast("Status: "+STN[k]+".");rInfo()}catch(e){toast("Não foi possível salvar. Tente de novo.")}});
-  if($("iCov"))$("iCov").onclick=()=>openViewer(coverSrc(b),b.title);
+  $("iStatus").onclick=()=>nav("status",{id:b.id});
   $("iEdit").onclick=()=>{draft=null;nav("edit",{id:b.id})};
+  if($("iProg"))$("iProg").onclick=()=>askProgress(b.id,()=>{closeModal();rInfo()});
+  if($("iCov"))$("iCov").onclick=()=>openViewer(coverSrc(b),b.title);
+}
+
+/* =========================================================
+   Status de leitura
+   ========================================================= */
+function rStatus(){
+  const b=books.find(x=>x.id===detailId);if(!b){home();return}
+  const cur=statusOf(b);
+  main.innerHTML=`<div class="pad">
+    <div class="sthead">${coverHTML(b,"mini")}<div><h2 translate="no">${esc(b.title)}</h2><p class="meta">Status atual: ${STN[cur]}</p></div></div>
+    <p class="lead">Escolha em qual status a obra se enquadra.</p>
+    <div class="stpick" role="radiogroup" aria-label="Status de leitura">${STATUS.map(([k,n])=>`<button role="radio" aria-checked="${cur===k}" class="stp${cur===k?" on":""}" data-st="${k}"><span class="dot big st-${k}"></span><span class="stn">${n}</span>${cur===k?'<span class="tick" aria-hidden="true">✔</span>':""}</button>`).join("")}</div>
+  </div>`;
+  // volta para a tela de detalhes, fechando o pop-up junto
+  const finish=()=>{const n=(modalOpen?(hs().ov||0):0)+1;closeModalUI();if((hs().d||0)>0)history.go(-n);else{if(n>1)popOverlay(n-1);home()}};
+  main.querySelectorAll("[data-st]").forEach(x=>x.onclick=()=>{
+    const k=x.dataset.st;if(k===cur&&b.status)return;
+    openModal({yes:"Confirmar",no:"Cancelar",
+      title:"Mudar o status de leitura?",
+      text:`“${b.title}” vai passar de “${STN[cur]}” para “${STN[k]}”. Você pode mudar o status de novo quando quiser.`,
+      onYes:async()=>{
+        const c=books.find(y=>y.id===b.id)||b;
+        try{await saveBook({...c,status:k})}catch(e){toast("Não foi possível salvar. Tente de novo.");return}
+        toast("Status: "+STN[k]+".");
+        if(k==="lendo"){askProgress(b.id,()=>finish());return}
+        finish();
+      }});
+  });
 }
 
 /* =========================================================
@@ -968,7 +1507,7 @@ function rAdd(){
     st.textContent="Procurando…";
     try{const res=await searchText(q);if(!res.length){st.textContent="Nada encontrado. Tente outras palavras ou cadastre manualmente.";return}
       st.textContent="Toque na obra certa:";
-      ul.innerHTML=res.map((r,i)=>`<li><button data-i="${i}">${coverHTML(r)}<div><b>${esc(r.title)}</b><span class="meta" style="display:block">${esc([r.author,r.publisher,fmtDate(r.releaseDate)].filter(Boolean).join(" · "))}</span></div></button></li>`).join("");
+      ul.innerHTML=res.map((r,i)=>`<li><button data-i="${i}">${coverHTML(r)}<div translate="no"><b>${esc(r.title)}</b><span class="meta" style="display:block">${esc([r.author,r.publisher,fmtDate(r.releaseDate)].filter(Boolean).join(" · "))}</span></div></button></li>`).join("");
       ul.querySelectorAll("[data-i]").forEach(b=>b.onclick=async()=>{const r=res[+b.dataset.i];if(r.isbn&&books.some(x=>x.isbn===r.isbn)){toast("Essa obra já está na sua coleção.");return}st.textContent="Preparando…";draft=await toDraft(r,r.isbn);if(view==="add")rForm("add")});
     }catch(err){st.textContent="A busca falhou. Confira a internet e tente de novo."}};
   $("manBtn").onclick=()=>{draft={series:"",volume:"",editorChief:"",title:"",author:"",publisher:"",releaseDate:"",category:tab,isbn:"",coverUrl:"",coverData:"",source:""};rForm("add")};
@@ -1035,7 +1574,7 @@ async function scanPhoto(f){
    ========================================================= */
 function rEdit(){
   const b=books.find(x=>x.id===editId);if(!b){home();return}
-  if(!draft||draft._id!==b.id)draft={_id:b.id,aniKey:b.aniKey||"",series:baseOf(b),edition:edOf(b),volume:volOf(b),title:b.title,author:b.author||"",editorChief:b.editorChief||"",publisher:b.publisher||"",releaseDate:b.releaseDate||"",category:b.category,isbn:b.isbn||"",coverUrl:b.coverUrl||"",coverData:b.coverData||"",source:""};
+  if(!draft||draft._id!==b.id)draft={_id:b.id,pages:b.pages?String(b.pages):"",aniKey:b.aniKey||"",series:baseOf(b),edition:edOf(b),volume:volOf(b),title:b.title,author:b.author||"",editorChief:b.editorChief||"",publisher:b.publisher||"",releaseDate:b.releaseDate||"",category:b.category,isbn:b.isbn||"",coverUrl:b.coverUrl||"",coverData:b.coverData||"",source:""};
   rForm("edit");
 }
 function rForm(kind){
@@ -1060,14 +1599,15 @@ function rForm(kind){
     <label class="field"><span>Editor chefe da versão</span><input id="cEd" value="${esc(d.editorChief||"")}" placeholder="Quem editou esta edição"></label>
     <div class="row2"><label class="field"><span>Lançamento</span><input id="cDate" value="${esc(d.releaseDate)}" placeholder="AAAA-MM-DD"></label>
     <label class="field"><span>Categoria</span><select id="cCat">${CATS.map(([k])=>`<option value="${k}" ${k===d.category?"selected":""}>${CATN[k]}</option>`).join("")}</select></label></div>
-    <label class="field"><span>Editora</span><input id="cPub" value="${esc(d.publisher)}"></label>
+    <div class="row2"><label class="field"><span>Editora</span><input id="cPub" value="${esc(d.publisher)}"></label>
+    <label class="field"><span>Número de páginas</span><input id="cPages" inputmode="numeric" value="${esc(d.pages||"")}"></label></div>
     <label class="field"><span>ISBN</span><input id="cIsbn" inputmode="numeric" value="${esc(d.isbn)}"></label>
     ${d.source?`<p class="note">Dados de: ${esc(d.source)}. Confira antes de salvar.</p>`:""}
     <div class="btnrow"><button class="btn" id="cAdd">${isEdit?"Salvar alterações":"Adicionar à coleção"}</button><button type="button" class="btn alt" id="cCancel">Cancelar</button></div>
   </form>`;
-  const sync=()=>{d.series=$("cTitle").value;d.edition=$("cEdn").value;d.volume=$("cVol").value.replace(/\D/g,"").replace(/^0+(?=\d)/,"");d.title=buildTitle(d.series.trim(),d.volume,normEdition(d.edition));d.author=$("cAuthor").value;d.editorChief=$("cEd").value;d.isbn=cleanIsbn($("cIsbn").value);d.publisher=$("cPub").value;d.releaseDate=$("cDate").value;d.category=$("cCat").value;$("cGoogle").href=gImg(d);$("cPreview").textContent=d.series.trim()?"Vai aparecer como: "+d.title:""};
+  const sync=()=>{d.pages=$("cPages").value.replace(/\D/g,"");d.series=$("cTitle").value;d.edition=$("cEdn").value;d.volume=$("cVol").value.replace(/\D/g,"").replace(/^0+(?=\d)/,"");d.title=buildTitle(d.series.trim(),d.volume,normEdition(d.edition));d.author=$("cAuthor").value;d.editorChief=$("cEd").value;d.isbn=cleanIsbn($("cIsbn").value);d.publisher=$("cPub").value;d.releaseDate=$("cDate").value;d.category=$("cCat").value;$("cGoogle").href=gImg(d);$("cPreview").textContent=d.series.trim()?"Vai aparecer como: "+d.title:""};
   const pc=()=>{$("cCov").innerHTML=coverHTML({title:d.title||"Sem título",coverUrl:d.coverUrl,coverData:d.coverData},"big")};
-  ["cTitle","cEdn","cVol","cAuthor","cEd","cIsbn","cPub","cDate","cCat"].forEach(i=>$(i).addEventListener("input",()=>{sync();if(i==="cTitle"||i==="cVol"||i==="cEdn"){pc();if(i==="cVol")$("volSt")?.remove()}}));
+  ["cTitle","cEdn","cVol","cAuthor","cEd","cIsbn","cPub","cPages","cDate","cCat"].forEach(i=>$(i).addEventListener("input",()=>{sync();if(i==="cTitle"||i==="cVol"||i==="cEdn"){pc();if(i==="cVol")$("volSt")?.remove()}}));
   $("cCat").addEventListener("change",sync);
   sync();pc();
   let skip=0;
@@ -1086,7 +1626,7 @@ function rForm(kind){
     let isbn=d.isbn;if(isbn&&validIsbn(isbn))isbn=to13(isbn);
     const selfId=isEdit?d._id:null;
     if(isbn&&books.some(b=>b.isbn===isbn&&b.id!==selfId)){toast("Já existe outra obra com esse ISBN na coleção.");return}
-    const data={title:buildTitle(series,d.volume,edition),series,edition,volume:d.volume,author:fixCaps(d.author.trim()),editorChief:fixCaps(d.editorChief.trim()),publisher:fixCaps(d.publisher.trim()),aniKey:d.aniKey||"",releaseDate:d.releaseDate.trim(),category:d.category,isbn,coverUrl:d.coverUrl||"",coverData:d.coverData||""};
+    const data={pages:d.pages?parseInt(d.pages,10):"",title:buildTitle(series,d.volume,edition),series,edition,volume:d.volume,author:fixCaps(d.author.trim()),editorChief:fixCaps(d.editorChief.trim()),publisher:fixCaps(d.publisher.trim()),aniKey:d.aniKey||"",releaseDate:d.releaseDate.trim(),category:d.category,isbn,coverUrl:d.coverUrl||"",coverData:d.coverData||""};
     let b;
     if(isEdit){const cur=books.find(x=>x.id===selfId);if(!cur){home();return}b={...cur,...data,updatedAt:Date.now()}}
     else b={id:newId(),...data,status:"nao",rating:null,finishedAt:null,comment:"",createdAt:Date.now()};
@@ -1094,6 +1634,42 @@ function rForm(kind){
       toast((isEdit?"Alterações salvas.":"Adicionado em "+CATS.find(c=>c[0]===b.category)[1]+".")+(n?` ${n} ${n>1?"outros volumes passaram":"outro volume passou"} para ${edition}.`:""));
       isEdit?goBack():home()}catch(err){toast("Não foi possível salvar. Tente de novo.")}};
 }
+
+/* =========================================================
+   Efeito elástico no fim da rolagem (puxar além do topo/fim e batida com rolagem rápida)
+   ========================================================= */
+(()=>{
+  const blocked=()=>modalOpen||sheetOpen||viewerOpen||menuOpen()||scanOpen()||!!$("splash");
+  const target=()=>main.querySelector(".list,.grid,.empty,.pad,.login")||main;
+  const atTop=()=>window.scrollY<=0,atBot=()=>window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-1;
+  let sy=0,sx=0,active=false,edge=0,el=null,off=0,horiz=false;
+  addEventListener("touchstart",e=>{
+    if(e.touches.length!==1||blocked()||e.target?.closest?.(".az,#scanner,input[type=range],textarea,#drawer")){active=false;return}
+    sy=e.touches[0].clientY;sx=e.touches[0].clientX;active=true;edge=0;horiz=false;off=0;el=target()},{passive:true});
+  addEventListener("touchmove",e=>{
+    if(!active||horiz)return;const t=e.touches[0],dy=t.clientY-sy,dx=t.clientX-sx;
+    if(!edge){
+      if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){horiz=true;return}
+      if(dy>6&&atTop())edge=1;else if(dy<-6&&atBot())edge=-1;else return;
+      sy=t.clientY;el.style.transition="none";
+    }
+    const d=(t.clientY-sy)*edge;
+    if(d<=0){if(off){el.style.transform="";off=0}return}
+    off=edge*90*(1-Math.exp(-d/240));el.style.transform=`translateY(${off.toFixed(1)}px)`;
+  },{passive:true});
+  const end=()=>{if(!active)return;active=false;
+    if(el&&off){const x=el;x.style.transition="transform .55s cubic-bezier(.2,1.55,.35,1)";x.style.transform="";setTimeout(()=>{x.style.transition=""},600)}
+    off=0;edge=0};
+  addEventListener("touchend",end,{passive:true});addEventListener("touchcancel",end,{passive:true});
+  let lastY=window.scrollY,lastT=performance.now();
+  addEventListener("scroll",()=>{
+    const now=performance.now(),y=window.scrollY,v=(y-lastY)/Math.max(1,now-lastT);lastY=y;lastT=now;
+    if(active||blocked()||Math.abs(v)<1.1)return;
+    if((v<0&&y<=0)||(v>0&&atBot())){const t=target();t.classList.remove("bump-top","bump-bot");void t.offsetWidth;t.classList.add(v<0?"bump-top":"bump-bot")}
+  },{passive:true});
+})();
+
+trTree(document.body);
 
 /* =========================================================
    Início
