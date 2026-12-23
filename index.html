@@ -162,6 +162,7 @@ dl.info{margin:0;background:var(--card);border-radius:14px;padding:2px 16px}
 #mF .field{margin:14px 0 0}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;overflow:hidden;transition:opacity .4s ease}
 #splash.out{opacity:0;pointer-events:none}
+#splash[hidden]{display:none}
 .fall{position:absolute;inset:0;pointer-events:none}
 .fall i{position:absolute;top:-80px;border-radius:3px;opacity:.13;animation:fall linear infinite;box-shadow:inset 3px 0 0 #0003}
 @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(115vh) rotate(var(--r))}}
@@ -1064,17 +1065,27 @@ function rLang(){
 const splash=(()=>{
   const el=$("splash"),bks=[...document.querySelectorAll("#bks .bk")],shelf=$("shelf"),txt=$("stext");
   const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let n=0,cycles=0,ready=false,done=false,timer=0;
+  const MIN=4000,STEP=800; // a estante enche (6 livros) em 4 s; fica pelo menos isso na tela
+  let n=0,t0=0,ready=false,on=true,timer=0,fail=0,gen=0;
   const pulse=x=>{x.classList.remove("pulse");x.getBoundingClientRect();x.classList.add("pulse")};
-  const finish=()=>{if(done)return;done=true;clearInterval(timer);el.classList.add("out");setTimeout(()=>el.remove(),450)};
-  const tick=()=>{
-    if(n>=bks.length){bks.forEach(b=>b.classList.remove("in"));n=0}
-    bks[n++].classList.add("in");pulse(shelf);pulse(txt);cycles++;
-    if(ready&&cycles>=3)setTimeout(finish,520);
+  const full=()=>n>=bks.length;
+  const passed=()=>t0&&performance.now()-t0>=MIN-100;
+  const hide=()=>{clearTimeout(timer);clearTimeout(fail);if(!on)return;on=false;const g=gen;el.classList.add("out");setTimeout(()=>{if(g===gen&&!on)el.hidden=true},450)};
+  const add=()=>{if(full()){bks.forEach(b=>b.classList.remove("in"));n=0}bks[n++].classList.add("in");pulse(shelf);pulse(txt)};
+  // Depois do tempo mínimo e com o app pronto, completa a estante depressa e some
+  const tick=()=>{add();const done=ready&&passed();if(done&&full())timer=setTimeout(hide,520);else timer=setTimeout(tick,done?170:STEP)};
+  const waitCalm=()=>{if(ready&&passed())hide();else timer=setTimeout(waitCalm,250)};
+  // O tempo só começa a contar quando a abertura está de fato visível na tela
+  const begin=()=>{const g=gen;
+    if(document.visibilityState!=="visible"){document.addEventListener("visibilitychange",()=>{if(g===gen)begin()},{once:true});return}
+    requestAnimationFrame(()=>{if(g!==gen||!on)return;t0=performance.now();
+      if(calm){bks.forEach(b=>b.classList.add("in"));n=bks.length;waitCalm()}else tick()})};
+  begin();
+  fail=setTimeout(()=>{ready=true;hide()},20000);
+  return{
+    ready(){if(ready)return;ready=true;if(on&&!calm&&passed()){clearTimeout(timer);timer=setTimeout(tick,120)}},
+    isOn:()=>on
   };
-  if(calm){bks.forEach(b=>b.classList.add("in"));cycles=3}else{tick();timer=setInterval(tick,700)}
-  setTimeout(()=>{ready=true;finish()},20000);
-  return{ready(){if(ready)return;ready=true;if(calm)setTimeout(finish,500);else if(cycles>=3)setTimeout(finish,300)}};
 })();
 
 /* =========================================================
@@ -1639,7 +1650,7 @@ function rForm(kind){
    Efeito elástico no fim da rolagem (puxar além do topo/fim e batida com rolagem rápida)
    ========================================================= */
 (()=>{
-  const blocked=()=>modalOpen||sheetOpen||viewerOpen||menuOpen()||scanOpen()||!!$("splash");
+  const blocked=()=>modalOpen||sheetOpen||viewerOpen||menuOpen()||scanOpen()||splash.isOn();
   const target=()=>main.querySelector(".list,.grid,.empty,.pad,.login")||main;
   const atTop=()=>window.scrollY<=0,atBot=()=>window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-1;
   let sy=0,sx=0,active=false,edge=0,el=null,off=0,horiz=false;
