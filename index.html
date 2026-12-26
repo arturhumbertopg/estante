@@ -163,11 +163,7 @@ dl.info{margin:0;background:var(--card);border-radius:14px;padding:2px 16px}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;overflow:hidden;transition:opacity .4s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash[hidden]{display:none}
-.pnote{display:block;font-size:12.5px;line-height:1.35;color:var(--soft);margin-top:3px;font-weight:400}
-.pnote.warn,.pgnote.warn{color:var(--acc)}
-.pgnote{margin:-8px 0 14px}
-.linkbtn{display:inline-block;background:none;border:0;padding:6px 0 0;color:var(--acc);font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}
-.linkbtn:disabled{opacity:.6;text-decoration:none}
+.irow .soon{color:var(--soft)}
 .fall{position:absolute;inset:0;pointer-events:none}
 .fall i{position:absolute;top:-80px;border-radius:3px;opacity:.13;animation:fall linear infinite;box-shadow:inset 3px 0 0 #0003}
 @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(115vh) rotate(var(--r))}}
@@ -452,14 +448,14 @@ async function startCloud(u){
   let first=true;
   unsubBooks=fs.onSnapshot(fs.collection(fb.db,"users",u.uid,"books"),s=>{
     books=s.docs.map(d=>({...d.data(),id:d.id}));
-    if(first){first=false;resetTo(profile?"list":"onboard");migrate004().then(migrate005).then(()=>setTimeout(fillMissingPages,1500));return}
-    paintDrawer();if(view==="list"&&!sheetOpen)rList(true);
+    if(first){first=false;resetTo(profile?"list":"onboard");migrate004().then(migrate005).catch(()=>{}).then(()=>schedulePages(1500));return}
+    schedulePages();paintDrawer();if(view==="list"&&!sheetOpen&&!pagesRunning)rList(true);
   },e=>{console.error(e);syncErr(e);if(first){first=false;resetTo(profile?"list":"onboard")}});
 }
 async function startLocal(){
   mode="local";const d=await localLoad();profile=d.profile;books=d.books;
   if(profile?.lang&&LCODE[profile.lang]&&profile.lang!==LANG)setLang(profile.lang);
-  resetTo(profile?"list":"onboard");migrate004().then(migrate005).then(()=>setTimeout(fillMissingPages,1500));
+  resetTo(profile?"list":"onboard");migrate004().then(migrate005).catch(()=>{}).then(()=>schedulePages(1500));
 }
 // v0.0.5: status de leitura (quem já tem data de leitura vira "Lidos") e nomes romanizados viram o nome da edição
 async function migrate005(){
@@ -608,7 +604,7 @@ function parseTitle(t,cat){
   for(const [re,label] of EDITIONS){const m=s.match(re);if(m){edition=label||`${m[1]} em 1`;s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length);break}}
   s=s.replace(/\(\s*\)|\[\s*\]/g," ").replace(/\s+/g," ").replace(/(\s*[-–—:,;])+\s*$/,"").replace(/\s*([-–—:,;])(\s*[-–—:,;])+/g,"$1").trim();
   const comic=cat!=="livro";
-  let m=s.match(/^(.*?)[\s,:;–—-]*\(?\b(?:volume|vol|v)\b\.?\s*(\d{1,4})\)?(?:\s*[-–—:]\s*.*|\s*\(.*\))?$/i);
+  let m=s.match(/^(.*?)[\s,:;–—-]*\(?\b(?:volume|vol|v)\b\.?\s*(\d{1,4})\)?\??(?:\s*[-–—:]\s*.*|\s*\(.*\))?$/i);
   if(!m&&comic)m=s.match(/^(.*?)[\s,:;–—-]*\(?(?:\bn[ºo°]|\bn\.|\btomo\b|#)\s*(\d{1,4})\)?(?:\s*[-–—:]\s*.*)?$/i);
   if(!m&&comic){const t2=s.match(/^(.*\D)\s+[-–—]?\s*(\d{1,3})$/);if(t2&&!/\b(no|n[ºo°]|number|n[uú]mero)\.?$/i.test(t2[1].trim()))m=t2}
   const clean=x=>x.replace(/[\s,:;–—-]+$/,"").replace(/^[\s,:;–—-]+/,"").trim();
@@ -637,15 +633,30 @@ async function spreadEdition(base,cat,edition,exceptId){
 
 /* ---------- AniList (mangás: créditos, editor, volumes, capa da série) ---------- */
 const aniCache=new Map();
-async function anilist(title){
+// o AniList aceita cerca de 30 consultas por minuto: o preenchimento automático usa até 15 e espera a vez; o resto fica para quem está adicionando
+let aniLog=[],aniPause=0;
+async function aniTurn(bg){
+  for(;;){
+    const now=Date.now();let wait=0;aniLog=aniLog.filter(t=>now-t<6e4);
+    if(aniPause>now){if(!bg)throw new Error("pausa");wait=aniPause-now}
+    else if(bg&&aniLog.length>=15)wait=aniLog[aniLog.length-15]+6e4-now;
+    if(!wait){aniLog.push(now);return}
+    await new Promise(z=>setTimeout(z,wait+200));
+  }
+}
+async function anilist(title,bg){
   const q=parseTitle(title,"manga").base.replace(/\s*[\(\[][^\)\]]*[\)\]]\s*$/,"").trim();if(q.length<2)return null;
   if(aniCache.has(q))return aniCache.get(q);
   const query=`query($s:String){Page(perPage:8){media(search:$s,type:MANGA,sort:SEARCH_MATCH){title{romaji english native} synonyms volumes popularity coverImage{extraLarge large} staff(perPage:25){edges{role node{name{full}}}}}}}`;
   let r=null;
-  try{const j=await getJSON("https://graphql.anilist.co",8000,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query,variables:{s:q}})});
-    const list=j?.data?.Page?.media||[];const nq=norm(q);
+  const search=async w=>{await aniTurn(bg);
+    try{return(await getJSON("https://graphql.anilist.co",8000,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query,variables:{s:w}})}))?.data?.Page?.media||[]}catch(e){if(e.name!=="AbortError")aniPause=Date.now()+6e4;throw e}};
+  try{const nq=norm(q);let list=await search(q),strict=false;
+    // nomes longos ("Frieren e a Jornada para o Além", "Soso no Frieren") às vezes não voltam nada: tenta a palavra principal
+    if(!list.length&&nq.includes(" ")){const main=words(q).sort((a,b)=>b.length-a.length)[0];if(main.length>=5){list=await search(main);strict=true}}
+    const rk=n=>romKey(n).replace(/\bwo\b/g,"o");
     const score=m=>{const ns=[m.title?.romaji,m.title?.english,m.title?.native,...(m.synonyms||[])].filter(Boolean).map(norm);
-      if(ns.includes(nq))return 3;if(nq.length>=4&&ns.some(n=>n.startsWith(nq+" ")))return 2;if(nq.length>=4&&ns.some(n=>n.length>=4&&(n.includes(nq)||nq.includes(n))))return 1;return 0};
+      if(ns.includes(nq)||ns.some(n=>rk(n)===rk(nq)))return 3;if(strict)return 0;if(nq.length>=4&&ns.some(n=>n.startsWith(nq+" ")))return 2;if(nq.length>=4&&ns.some(n=>n.length>=4&&(n.includes(nq)||nq.includes(n))))return 1;return 0};
     let m=null,best=0;if(!nq&&CJK.test(q)&&list[0]){m=list[0];best=3}else for(const x of list){const sc=score(x);if(sc>best||(sc===best&&sc>0&&(x.popularity||0)>(m?.popularity||0))){best=sc;m=x}}
     if(m&&best>0){
       const LOCAL=/\((english|spanish|portug|french|italian|german|polish|thai|chinese|korean|indonesian|vietnam|russian|turkish)/i;
@@ -655,7 +666,7 @@ async function anilist(title){
       const sa=pick(/^story\s*(&|and)\s*art\b/i);
       const authors=[...new Set(sa.length?[...pick(/^original creator\b/i),...sa,...pick(/^original (story|work)\b/i)]:[...pick(/^original creator\b/i),...pick(/^story\b/i),...pick(/^(art|illustration)\b/i),...pick(/^original (story|work)\b/i)])].slice(0,3);
       const ptSyn=(m.synonyms||[]).find(x=>!CJK.test(x)&&/[ãõç]|\b(dos|das|do|da|para|uma|não)\b/i.test(x)&&!/\b(el|los|las|del|y|más|della|des|der|die)\b/i.test(x))||"";
-      r={match:true,romaji:m.title?.romaji||"",english:m.title?.english||"",ptSyn,key:romKey(m.title?.romaji||""),authors:authors.join(", "),volumes:m.volumes??null,cover:m.coverImage?.extraLarge||m.coverImage?.large||"",
+      r={match:true,names:[...new Set([m.title?.romaji,m.title?.english,...(m.synonyms||[])].filter(x=>x&&!CJK.test(x)))],romaji:m.title?.romaji||"",english:m.title?.english||"",ptSyn,key:romKey(m.title?.romaji||""),authors:authors.join(", "),volumes:m.volumes??null,cover:m.coverImage?.extraLarge||m.coverImage?.large||"",
         edJP:pick(/^(editor|editing)\b/i)[0]||"",edPT:E.filter(e=>/^(editor|editing)\s*\(portugu/i.test(e.r)).map(e=>e.n)[0]||""};
     }else r={match:false};
   }catch(e){r=null}
@@ -680,159 +691,289 @@ function fromGoogle(it){const v=it?.volumeInfo;if(!v?.title)return null;const id
 async function fromOL(isbn){const j=await getJSON(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);const v=j["ISBN:"+isbn];if(!v)return null;const c=parseCredits((v.authors||[]).map(a=>a.name));return{title:[v.title,v.subtitle].filter(Boolean).join(": "),author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:(v.publishers||[]).map(p=>p.name).join(", "),releaseDate:v.publish_date||"",pages:+v.number_of_pages||0,cover:httpsUrl(v.cover?.large||v.cover?.medium),catText:(v.subjects||[]).map(s=>s.name).join(" "),source:"Open Library"}}
 async function lookupIsbnData(isbn){
   const safe=p=>p.then(x=>x||null,()=>null);
-  const [cbl,bra,g,ol]=await Promise.all([
-    safe(cachedJSON(`https://brasilapi.com.br/api/isbn/v1/${isbn}?providers=cbl`,10000).then(fromBrasil)),
+  const [cbl,bra,g,ol,sh]=await Promise.all([
+    safe(cachedJSON(`https://brasilapi.com.br/api/isbn/v1/${isbn}?providers=cbl`,9000).then(fromBrasil)),
     safe(getJSON(`https://brasilapi.com.br/api/isbn/v1/${isbn}`,9000).then(fromBrasil)),
-    safe(cachedJSON(gb(`q=isbn:${isbn}`)).then(j=>fromGoogle(j.items?.[0]))),
-    safe(fromOL(isbn))]);
-  const all=[cbl,bra,g,ol].filter(Boolean);if(!all.length)return null;
+    safe(gbFetch(gb(`q=isbn:${isbn}`)).then(j=>fromGoogle(j.items?.[0]))),
+    safe(fromOL(isbn)),
+    shopsByIsbn(isbn)]);
+  const base=[cbl,bra,g,ol].filter(Boolean),found=sameTitle(sh.items,base.map(x=>x.title)),shops=found.map(shopResult),all=[...base,...shops];
+  if(!all.length)return null;
   const pick=(k,order)=>{for(const r of order)if(r&&r[k])return r[k];return""};
-  const braOther=bra&&bra.provider!=="cbl"?bra:null;
+  const braOther=bra&&bra.provider!=="cbl"?bra:null,years=shops.map(x=>x.releaseDate).filter(Boolean).sort();
   return{
-    title:pick("title",[cbl,bra,g,ol]),titles:all.map(x=>x.title),
-    author:pick("author",[g,ol,braOther,cbl,bra]),authorTrusted:!!((g&&g.author)||(ol&&ol.author)),
+    title:pick("title",[cbl,bra,g,ol,...shops]),titles:base.map(x=>x.title),shopNames:found.map(x=>x.name),
+    author:pick("author",[g,ol,braOther,cbl,bra,...shops]),authorTrusted:!!((g&&g.author)||(ol&&ol.author)||shops.some(x=>x.author)),
     editors:[...new Set(all.flatMap(x=>x.editors||[]))],
-    publisher:pick("publisher",[cbl,bra,g,ol]),releaseDate:pick("releaseDate",[g,bra,cbl,ol]),
-    cover:pick("cover",[bra,g,ol,cbl]),catText:all.map(x=>x.catText).join(" "),
-    source:[...new Set(all.map(x=>x.source))].join(", ")
+    publisher:pick("publisher",[cbl,bra,g,ol,...shops]),releaseDate:pick("releaseDate",[g,bra,cbl,ol])||years[0]||"",
+    cover:pick("cover",[bra,g,ol,cbl,...shops]),catText:all.map(x=>x.catText).join(" ")
   };
 }
+// resultado de livraria no mesmo formato das outras fontes
+function shopResult(x){
+  const t=shopName(x.name,/quadrinho|mang|geek|\bhq/i.test(x.cat)||COMIC_PUB.test(x.publisher)?"manga":"livro"),c=parseCredits(x.authors);
+  return{title:buildTitle(t.base,t.vol,t.edition),author:c.authors.slice(0,3).join(", "),editors:[],publisher:fixCaps(x.publisher),releaseDate:x.year,cover:x.cover,isbn:x.isbn,catText:x.cat,pages:x.pages};
+}
+
 /* =========================================================
-   Número de páginas: várias fontes, com cruzamento dos dados
-   1) pelo ISBN: CBL (pela BrasilAPI), Google Books e Open Library;
-   2) se nenhuma tiver o ISBN: outra tiragem da mesma edição (Google Books);
-   3) por último: estimativa pelos outros volumes da mesma série e edição.
+   Livrarias brasileiras: a busca pública que as próprias lojas usam no site.
+   Pelo ISBN ela devolve nome, páginas, autor, editora, ano e capa da edição brasileira.
    ========================================================= */
 const jcache=new Map(); // respostas recentes, para não repetir a mesma consulta
 function cachedJSON(url,ms=9000){const h=jcache.get(url);if(h&&Date.now()-h.t<6e5)return h.p;const p=getJSON(url,ms);jcache.set(url,{t:Date.now(),p});p.catch(()=>{if(jcache.get(url)?.p===p)jcache.delete(url)});if(jcache.size>400)jcache.delete(jcache.keys().next().value);return p}
-const okPages=n=>{n=Math.round(+n||0);return n>=8&&n<=3000?n:0};
-const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)};
+const okPages=n=>{n=Math.round(+n||0);return n>=8&&n<=9000?n:0};
+const SHOPS=["martinsfontespaulista","livrariadavila","escariz","livrariascuritiba"];
+const USED="rika"; // quadrinhos antigos, usados e esgotados
+const shopURL=(a,q,n)=>`https://search.biggylabs.com.br/search-api/v1/${a}/api/search?q=${encodeURIComponent(q)}&count=${n}&fuzzy=0&operator=and`;
+const PUBS=[[/panini|planet manga/,"panini"],[/\bjbc\b|japorama/,"jbc"],[/new ?pop/,"newpop"],[/conrad/,"conrad"],[/pipoca/,"pipoca"],[/dark ?side/,"darkside"],[/devir/,"devir"],[/mythos/,"mythos"],[/(companhia|cia) das letras|quadrinhos na cia|schwarcz/,"cia"]];
+const PUB_SKIP=new Set("editora editorial edicoes publicacoes brasil comics comic livros grupo ltda the de do da dos das e".split(" "));
+const pubKey=p=>{const n=norm(p);if(!n)return"";for(const [re,k] of PUBS)if(re.test(n))return k;return n.split(" ").find(w=>w.length>2&&!PUB_SKIP.has(w))||""};
+const STOPW=new Set("a o os as um uma de do da dos das e em no na nos nas para the of and to".split(" "));
+const words=t=>{const w=norm(String(t??"").replace(/['’‘`´]/g,"")).split(" ").filter(Boolean),k=w.filter(x=>!STOPW.has(x));return k.length?k:w};
+// palavras que mudam a edição: "Death Note" e "Death Note Black Edition" têm números de páginas diferentes
+const FLAGS=[[/\bblack\b/,"black"],[/\bgold\b/,"gold"],[/\bluxo\b|\bdeluxe\b/,"luxo"],[/\bdefinitiv[ao]\b|\bdefinitive\b/,"definitiva"],[/\bpocket\b|\bde bolso\b/,"pocket"],[/\bomnibus\b/,"omnibus"],[/\bkanzenban\b/,"kanzenban"],[/\bwide ?ban\b/,"wideban"],[/\bperfeita\b|\bperfect\b/,"perfeita"],[/\bultimate\b/,"ultimate"],[/\bcolecionador\b|\bcollector/,"colecionador"],[/\bespecial\b|\bspecial\b/,"especial"],[/\baniversario\b|\banniversary\b/,"aniversario"],[/\bbox\b|\bkit\b|\bcombo\b|\bcolecao completa\b/,"box"],[/\b[2-9] (em|in) 1\b/,"n1"],[/\bfull ?color\b|\bcolorid[ao]\b/,"cor"],[/\bremix\b/,"remix"],[/\bnovel\b/,"novel"],[/\bguia\b|\bguide\b|\bdatabook\b|\bartbook\b|\bfanbook\b|\bhow to read\b/,"guia"],[/\bgaiden\b/,"gaiden"]];
+const flagsOf=t=>{const n=norm(t);return FLAGS.filter(([re])=>re.test(n)).map(x=>x[1]).join("+")};
+// nome como a loja escreve → {base, vol, edition} no padrão do app
+function shopName(name,cat){
+  let n=String(name||"").replace(/\((?:[^)]*(?:impress[aã]o|capa dura|capa comum|portuguese|\bjbc\b|panini|newpop|conrad|devir)[^)]*)\)/gi," ").replace(/\s*[:–-]?\s*edi[cç][aã]o brasileira\b/gi," ").replace(/\bvol(?:ume|\.)?\s*[úu]nico\b/gi," ").replace(/\s+-\s+com o brinde.*$/i,"").replace(/\s+/g," ").trim();
+  const t=parseTitle(n,cat);
+  if(t.vol)t.base=t.base.replace(new RegExp(`[\\s#–-]+0*${t.vol}$`),"").trim()||t.base;
+  return t;
+}
+function shopItem(p,shop){
+  const A={};for(const x of p.textAttributes||[]){const k=norm(x.labelKey||x.key),v=String(x.labelValue??x.value??"").trim();if(k&&v)(A[k]=A[k]||[]).push(v)}
+  const all=(...ks)=>ks.flatMap(k=>A[k]||[]),one=(...ks)=>all(...ks)[0]||"";
+  const desc=String(p.description||"").replace(/<[^>]+>|&nbsp;/g," ").replace(/\s+/g," ");
+  let pages=0;for(const k of ["numero de paginas","quantidade de paginas","paginas"]){pages=okPages(one(k).replace(/\D/g,""));if(pages)break}
+  if(!pages&&shop===USED)pages=okPages((desc.match(/(\d{2,4})\s*p[áa]ginas?\b/i)||[])[1]);
+  const isbns=[...new Set([...(p.skus||[]).flatMap(k=>[k.ean,k.reference]),p.reference,...all("isbn","isbn 13","ean","ean13","gtin","codigo de barras")].map(cleanIsbn).filter(validIsbn).map(to13))].filter(x=>/^97[89]/.test(x));
+  const brand=/^lc$/i.test(p.brand||"")?"":p.brand||"";
+  const year=(one("ano da edicao","ano de edicao","ano edicao","ano de publicacao","numero da edicao").match(/\b(?:19|20)\d\d\b/)||[])[0]||"";
+  const img=httpsUrl(p.images?.[0]?.value||"").replace(/(\/arquivos\/ids\/\d+)(?=\/)/,"$1-600-auto");
+  return{shop,name:p.name||"",pages,isbns,isbn:isbns[0]||"",publisher:(one("editora")||brand).replace(/\s*\*+\s*$/,"").replace(/\s+-\s+planet manga$/i,""),year,
+    authors:shop==="escariz"?[]:[...all("autor"),...all("ilustrador")].flatMap(x=>x.split(/\s*[|;/]\s*/)),
+    cover:shop==="escariz"||/indispon|sem-?imagem|no-?image/i.test(img)?"":img,cat:[].concat(p.categories||[]).join(" "),
+    foreign:shop===USED&&/origem:\s*(?!brasil)\p{L}/iu.test(desc),reprint:/impress[aã]o/i.test(p.name||"")};
+}
+async function shopFind(shop,q,n=10){return((await cachedJSON(shopURL(shop,q,n),7000)).products||[]).map(p=>shopItem(p,shop))}
+// a mesma edição, pelo ISBN, em todas as livrarias; "down" = nenhuma respondeu
+async function shopsByIsbn(isbn){
+  let up=0;
+  const L=await Promise.all(SHOPS.map(a=>shopFind(a,isbn,3).then(r=>{up++;return r.find(x=>x.isbns.includes(isbn))||null},()=>null)));
+  return{down:!up,items:L.filter(Boolean)};
+}
+// às vezes uma loja cadastra o ISBN na obra errada: fica só quem combina com o título conhecido (ou, sem título, com a maioria)
+const COMMONW=/^(vol|volume|\d{1,3}|edicao|luxo|especial|definitiva|colecao|livro|manga|mangas|hq|capa|dura|gold)$/;
+const titleWords=t=>{const w=words(t),k=w.filter(x=>!COMMONW.test(x));return k.length?k:w};
+function sameTitle(items,titles){
+  const known=new Set(titles.filter(Boolean).flatMap(titleWords)),hit=(x,set)=>titleWords(x.name).some(w=>set.has(w)&&(w.length>2||set.size<3));
+  const ok=items.filter(x=>hit(x,known));if(ok.length)return ok;
+  const pairs=items.filter(x=>items.some(y=>y!==x&&hit(x,new Set(titleWords(y.name)))));
+  return pairs.length>1?pairs:(known.size?[]:items.slice(0,1));
+}
+
+/* =========================================================
+   Número de páginas: só números reais da edição, conferidos entre fontes independentes
+   1) o cadastro da edição nas livrarias (pelo ISBN ou, sem ele, pelo nome e volume);
+   2) nos mangás, a loja de usados, que descreve o exemplar que tem em mãos;
+   3) se os dois discordam, os outros volumes da série mostram qual número destoa;
+   4) Google Books, Open Library e CBL, pelo ISBN; 5) os outros nomes da mesma obra.
+   ========================================================= */
+const PGV=2;            // versão da busca: obras preenchidas pela busca antiga são conferidas de novo
+const DAYMS=864e5;
+const WEIGHT={martinsfontespaulista:3,livrariadavila:3,escariz:3,livrariascuritiba:2,google:2,ol:2,nome:2,cbl:1};
 const dayKey=()=>new Date().toISOString().slice(0,10);
-// A chave do Google Books tem 1.000 consultas por dia. O preenchimento automático usa no máximo 600.
+// A chave do Google Books tem 1.000 consultas por dia; o preenchimento automático usa no máximo 600
 const GB_BG_MAX=600;
 function gbAllow(bg){if(+LS.get("estante.gbblock")>Date.now())return false;const [d,c]=String(LS.get("estante.gbq")||"").split("|");const n=d===dayKey()?(+c||0):0;if(bg&&n>=GB_BG_MAX)return false;LS.set("estante.gbq",dayKey()+"|"+(n+1));return true}
 async function gbFetch(url,bg){const h=jcache.get(url);if(h&&Date.now()-h.t<6e5)return h.p;if(!gbAllow(bg))throw new Error("quota");try{return await cachedJSON(url,8000)}catch(e){if(e.message==="429")LS.set("estante.gbblock",String(Date.now()+36e5));throw e}} // recusou: pausa o Google por 1 hora
 const gbVol=id=>`https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(id)}?country=BR${GB_KEY?"&key="+encodeURIComponent(GB_KEY):""}`;
-const PG_NAME={cbl:"CBL",google:"Google Books",ol:"Open Library"};
-const PG_PRIO={google:3,ol:2,cbl:1};
-// 1) pelo ISBN, nas três fontes ao mesmo tempo
-async function pagesByIsbn(isbn,bg){
+async function pagesElsewhere(isbn,bg){
   const i10=to10(isbn);
-  const cbl=(async()=>{for(let t=0;t<2;t++){try{const v=await cachedJSON(`https://brasilapi.com.br/api/isbn/v1/${isbn}?providers=cbl`,10000);return okPages(v.page_count)}catch(e){if(/^4\d\d$/.test(e.message))return 0}}return 0})();
+  const cbl=(async()=>{try{return okPages((await cachedJSON(`https://brasilapi.com.br/api/isbn/v1/${isbn}?providers=cbl`,9000)).page_count)}catch(e){return 0}})();
   const ol=(async()=>{try{const v=await cachedJSON(`https://openlibrary.org/isbn/${isbn}.json`,9000);const pg=String(v.pagination||"");return okPages(v.number_of_pages)||okPages((pg.match(/(\d+)\s*\]?\s*p/i)||pg.match(/^\D*(\d+)\D*$/)||[])[1])}catch(e){return 0}})();
   const goo=(async()=>{try{
       const j=await gbFetch(gb(`q=isbn:${isbn}`),bg);
       const items=(j.items||[]).filter(x=>(x.volumeInfo?.industryIdentifiers||[]).some(y=>y.identifier===isbn||y.identifier===i10));
       for(const it of items){const v=it.volumeInfo;const n=okPages(v.printedPageCount)||okPages(v.pageCount);if(n)return n}
-      // a busca às vezes vem sem páginas; a ficha completa do livro costuma ter
       if(items[0]?.id){const v=(await gbFetch(gbVol(items[0].id),bg)).volumeInfo||{};return okPages(v.printedPageCount)||okPages(v.pageCount)}
     }catch(e){}return 0})();
   const [a,b,c]=await Promise.all([cbl,goo,ol]);
   return [["cbl",a],["google",b],["ol",c]].filter(x=>x[1]>0).map(([src,n])=>({src,n}));
 }
-// cruzamento: valores com diferença de até 4 páginas (ou 4%) contam como iguais
+// cruzamento: diferenças de até 4 páginas (ou 3%) contam como iguais; vence o grupo com mais peso e, nele, o número mais repetido
 function decidePages(c){
-  const near=(a,b)=>Math.abs(a-b)<=Math.max(4,Math.round(Math.max(a,b)*0.04));
+  const w=x=>WEIGHT[x.src]||1,near=(a,b)=>Math.abs(a-b)<=Math.max(4,Math.round(Math.max(a,b)*0.03)),sum=g=>g.reduce((t,x)=>t+w(x),0);
   const groups=[];
   for(const x of [...c].sort((a,b)=>a.n-b.n)){const g=groups.find(g=>g.every(y=>near(x.n,y.n)));if(g)g.push(x);else groups.push([x])}
-  const srcs=g=>[...new Set(g.map(x=>x.src))];
-  const top=g=>[...g].sort((a,b)=>(PG_PRIO[b.src]||0)-(PG_PRIO[a.src]||0))[0];
-  const score=g=>srcs(g).length*10+(PG_PRIO[top(g).src]||0);
-  groups.sort((a,b)=>score(b)-score(a));
-  const best=groups[0],cnt={};for(const x of best)cnt[x.n]=(cnt[x.n]||0)+1;
-  const n=[...best].sort((a,b)=>cnt[b.n]-cnt[a.n]||(PG_PRIO[b.src]||0)-(PG_PRIO[a.src]||0))[0].n;
-  const alt=groups.slice(1).map(g=>({n:top(g).n,src:srcs(g).map(s=>PG_NAME[s])}));
-  const s=srcs(best);
-  return{n,src:s.map(x=>PG_NAME[x]),alt,conf:s.length>=2?"ok":(alt.length?"conflict":"one")};
+  const best=groups.sort((a,b)=>sum(b)-sum(a))[0],votes=new Map();
+  for(const x of best)votes.set(x.n,(votes.get(x.n)||0)+w(x));
+  const src=[...new Set(best.map(x=>x.src))];
+  return{n:[...votes].sort((a,b)=>b[1]-a[1])[0][0],src,conf:src.length>1?"ok":groups.length>1?"conflict":"one"};
 }
-const PUB_SKIP=new Set(["editora","brasil","comics","comic","ltda","grupo","edicoes","publicacoes","the","de","do","da"]);
-const pubWord=p=>norm(p).split(" ").find(w=>w.length>2&&!PUB_SKIP.has(w))||"";
-// 2) outra tiragem da mesma edição (mesmo nome, volume, edição e editora, outro ISBN)
-async function pagesSameEdition(d,bg){
-  const series=d.series||parseTitle(d.title||"",d.category).base,vol=String(d.volume??parseTitle(d.title||"",d.category).vol??""),ed=normEdition(d.edition||"");
-  if(!series||series.length<2)return{same:[],sib:[]};
-  const pw=pubWord(d.publisher||""),isbn=validIsbn(cleanIsbn(d.isbn))?to13(cleanIsbn(d.isbn)):"";
-  const q=`intitle:${series}${vol?" "+vol:""}${pw?" inpublisher:"+pw:""}`;
-  let j;try{j=await gbFetch(gb(`q=${encodeURIComponent(q)}&maxResults=20&printType=books&langRestrict=pt`),bg)}catch(e){return{same:[],sib:[]}}
-  const same=[],sib=[];
-  for(const it of j.items||[]){
-    const v=it.volumeInfo||{},n=okPages(v.printedPageCount)||okPages(v.pageCount);if(!n)continue;
-    if(isbn&&(v.industryIdentifiers||[]).some(y=>y.identifier===isbn||y.identifier===to10(isbn)))continue;
-    if(pw&&!norm(v.publisher||"").includes(pw))continue;
-    if(v.language&&v.language!=="pt")continue;
-    const t=parseTitle([v.title,v.subtitle].filter(Boolean).join(" - "),d.category);
-    if(norm(t.base)!==norm(series)||normEdition(t.edition)!==ed)continue;
-    if(t.vol===vol)same.push(n);else if(t.vol&&vol)sib.push(n);
-  }
-  return{same,sib};
-}
-// 3) outros volumes da mesma série e edição que já estão na coleção
-function pagesFromCollection(d){
-  const series=d.series||parseTitle(d.title||"",d.category).base,ed=normEdition(d.edition||""),me=d.id||d._id;
-  return books.filter(b=>b.id!==me&&b.category===d.category&&+b.pages>0&&norm(baseOf(b))===norm(series)&&normEdition(edOf(b))===ed&&!["est","conflict"].includes(b.pagesInfo?.conf)&&(!d.publisher||!b.publisher||pubWord(b.publisher)===pubWord(d.publisher))).map(b=>+b.pages);
+// uma letra de diferença em palavra longa é erro de digitação do cadastro ("ascenção" e "ascensão")
+const almost=(a,b)=>{if(a===b)return true;if(Math.min(a.length,b.length)<6||Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)};
+const alike=(a,b)=>Math.abs(a-b)<=Math.max(a,b)*.12; // pequenas diferenças de contagem (capas, anúncios, orelhas) são o mesmo número
+const TSEP=/\s*[:–—]\s*|\s+-\s+/;
+const splitCase=t=>String(t||"").replace(/(\p{Ll})(?=\p{Lu})/gu,"$1 ").replace(/(\p{Lu})(?=\p{Lu}\p{Ll})/gu,"$1 "); // "HunterXHunter" → "Hunter X Hunter"
+const median=L=>[...L].sort((a,b)=>a-b)[L.length>>1];
+// reconhece a obra no cadastro das lojas: mesmo nome, editora e edição; ani = os outros nomes dela no AniList
+function workOf(d,ani,net){
+  const cat=d.category,book=cat==="livro",t0=parseTitle(d.title||"",cat),pub=pubKey(d.publisher),vol=String(d.volume??t0.vol??"").trim().replace(/^0+(?=\d)/,"");
+  let series=String(d.series||t0.base||"").trim();
+  const s0=parseTitle(series,cat);if(s0.vol&&s0.vol===vol)series=s0.base;             // o volume foi escrito junto do nome
+  const S=words(series);if(!S.length||(book&&!pub))return null;
+  const parts=series.split(TSEP).filter(x=>words(x).length),flags=flagsOf(series+" "+(d.series?d.edition||"":t0.edition));
+  const alt=ani?.names||[],A=alt.flatMap(words),altSets=alt.map(words).filter(x=>x.length); // A: palavras dos outros nomes da mesma obra
+  const inL=(L,w)=>L.some(z=>almost(z,w)),all=(L,ws)=>ws.every(w=>inL(L,w)),equal=(P,Q)=>P.length===Q.length&&all(P,Q);
+  // devolve {base, vol} quando é a mesma obra, em qualquer volume; abroad = a edição de outro país
+  const kin=(x,abroad=false)=>{
+    if(!x.pages||x.foreign!==abroad||flagsOf(x.name)!==flags)return null;
+    const k=pubKey(x.publisher);
+    if(!abroad&&((pub&&k&&k!==pub)||(x.isbn&&!/^97[89](85|65)/.test(x.isbn)&&(!pub||k!==pub))))return null;
+    const t=shopName(x.name,book?"livro":"manga"),P=words(t.base),left=S.filter(w=>!inL(words(x.name),w));
+    if(P.some(w=>!inL(S,w)&&!inL(A,w)))return S.length>1&&equal(words(t.base.split(TSEP).pop()),S)?t:null; // palavra estranha: só vale "Outro Nome: Nome da Obra"
+    if(!left.length)return t;                                   // nome completo
+    if(S.length-left.length>=4&&left.length<=S.length/4)return t; // nome longo: faltou só um pedaço do subtítulo
+    if(!all(A,left))return null;                                // falta um subtítulo de verdade (obra derivada)
+    return altSets.some(a=>all(P,a))||parts.some(q=>equal(words(q),P))?t:null; // outro nome da mesma obra
+  };
+  const hit=x=>{const t=kin(x);return !!t&&(t.vol===vol||(ani?.volumes===1&&(t.vol||"1")===(vol||"1")))};
+  const ask=(a,q,n=12)=>shopFind(a,q.trim(),n).then(r=>{net.up++;return r},()=>[]);
+  const term=t=>{const w=words(t),l=w.filter(x=>x.length>2);return(l.length>1?l:w).slice(0,6).join(" ")};
+  const qs=[...new Set([series,...(parts.length>1?parts.slice(0,2):[]),...alt.slice(0,3)].map(term))].filter(Boolean).slice(0,5);
+  let q0=qs[0];
+  const find=async shops=>{
+    // as lojas escrevem 5, 05 ou 005, e para a busca delas são palavras diferentes
+    const pads=vol?[...new Set([vol,vol.padStart(2,"0"),...(shops[0]===USED?[vol.padStart(3,"0")]:[])])]:[""],abroad=[];
+    for(const q of qs){
+      const L=(await Promise.all(shops.flatMap(a=>pads.map(v=>ask(a,q+" "+v))))).flat().filter(x=>x.pages),H=L.filter(hit);
+      abroad.push(...L.filter(x=>kin(x,true)?.vol===vol).map(x=>x.pages));
+      if(H.length){q0=q;const o=H.some(x=>!x.reprint)?H.filter(x=>!x.reprint):H;return{n:decidePages(o.map(x=>({src:x.shop,n:x.pages}))).n,ns:H.map(x=>x.pages),abroad}}
+    }
+    return{n:0,ns:[],abroad};
+  };
+  // x (cadastro) e r (segunda opinião) discordam, ou só existe x e ele é estranho: olha os outros volumes da série.
+  // O número errado foge muito dos demais ou é o mesmo em todos (cadastro copiado).
+  const judge=async(x,r,fromUsed,abroad)=>{
+    const [sa,sb]=await Promise.all([Promise.all(["livrariadavila","martinsfontespaulista"].map(a=>ask(a,q0,60))),ask(USED,q0,100)]);
+    const list=L=>{const M=new Map();for(const i of L){const t=kin(i);if(t?.vol&&!M.has(t.vol))M.set(t.vol,i.pages)}return[...M.values()]};
+    const a=list(sa.flat()),b=list(sb),both=[...a,...b],f=abroad.length?median(abroad):0;
+    const off=(n,L)=>L.length>3&&Math.abs(n-median(L))>median(L)*.3,rep=(n,L)=>L.filter(z=>Math.abs(z-n)<=2).length/L.length;
+    if(!r){const L=a.length>3?a:both;return off(x,L)&&f&&!off(f,L)?f:x}          // ninguém mais tem: o mesmo volume na edição original confirma ou corrige
+    const ox=off(x,a),or=off(r,fromUsed?b:a);
+    if(ox!==or)return f?(Math.abs(x-f)<=Math.abs(r-f)?x:r):ox?r:x;
+    if(!fromUsed||Math.min(x,r)/Math.max(x,r)<.7)return x;                       // outro formato da mesma série: vale o cadastro desta edição
+    if(a.length>3&&b.length>3)return rep(x,a)-rep(r,b)>=.1?r:x;                  // o cadastro repete o mesmo número em muitos volumes: vale o do exemplar
+    return both.length>5&&Math.abs(r-median(both))<Math.abs(x-median(both))?r:x;
+  };
+  return{names:[series,...(parts.length>1?parts.slice(0,3):[])],find,judge};
 }
 async function findPages(d,{bg=false}={}){
-  const isbn=validIsbn(cleanIsbn(d.isbn))?to13(cleanIsbn(d.isbn)):"";
-  if(isbn){const c=await pagesByIsbn(isbn,bg);if(c.length)return decidePages(c)}
-  const {same,sib}=await pagesSameEdition(d,bg);
-  if(same.length)return{n:median(same),conf:"same",src:["Google Books"],alt:[]};
-  const est=[...pagesFromCollection(d),...sib];
-  if(est.length)return{n:median(est),conf:"est",src:[],alt:[]};
-  return{n:0,conf:"none",src:[],alt:[]};
+  const isbn=validIsbn(cleanIsbn(d.isbn))?to13(cleanIsbn(d.isbn)):"",manga=d.category==="manga",net={up:0};
+  const sp=splitCase(d.series),forms=d.series&&norm(sp)!==norm(d.series)?[d,{...d,series:sp}]:[d];
+  let works=forms.map(x=>workOf(x,null,net)).filter(Boolean),hitW=null,quiet=false;
+  const search=async shops=>{const abroad=[];for(const w of works){const r=await w.find(shops);abroad.push(...r.abroad);if(r.n){hitW=w;return{...r,abroad}}}return{n:0,ns:[],abroad}};
+  // o cadastro da edição e a loja de usados, ao mesmo tempo
+  const [s,u]=await Promise.all([isbn?shopsByIsbn(isbn):null,manga?search([USED]):{n:0,ns:[],abroad:[]}]);
+  let used=u,more=[];const odd=n=>n<150||n>300;                                        // fora do comum para um volume de mangá
+  const weigh=async c=>{
+    const ok=c.filter(x=>used.ns.some(n=>alike(n,x.n)));if(ok.length)return{...decidePages(ok),conf:"ok"}; // as duas opiniões batem
+    const r=decidePages(c),w=hitW||works[0];
+    if(!manga||!w||!(used.n||odd(r.n)))return r;
+    const other=used.n||c.find(x=>!alike(x.n,r.n))?.n||0,n=await w.judge(r.n,other,!!used.n,used.abroad);
+    return n===r.n&&r.conf==="ok"&&!used.n?r:{n,src:n===r.n?r.src:["nome"],conf:"conflict"};
+  };
+  const own=s?sameTitle(s.items,[d.series,d.title]).filter(x=>x.pages).map(x=>({src:x.shop,n:x.pages})):[];
+  if(own.length){
+    const r=decidePages(own);
+    if(!used.n&&(r.conf!=="ok"||(manga&&odd(r.n))))more=await pagesElsewhere(isbn,bg); // só uma livraria tem, ou o número é estranho: ouve as outras bases
+    return weigh([...own,...more]);
+  }
+  if(isbn)more=await pagesElsewhere(isbn,bg);
+  if(more.some(x=>x.src!=="cbl"))return weigh(more);
+  // nenhuma fonte tem este ISBN (ou não há ISBN): a mesma obra pelo nome, volume, editora e edição
+  let name=await search(SHOPS);
+  if(!name.n&&d.category==="hq")used=await search([USED]);
+  if(!name.n&&!used.n&&manga){
+    let ani=null;for(const q of [...new Set(works.flatMap(w=>w.names))]){const x=await anilist(q,bg);if(!x)quiet=true;if(x?.match){ani=x;break}}
+    if(ani){works=forms.map(x=>workOf(x,ani,net)).filter(Boolean);[name,used]=await Promise.all([search(SHOPS),search([USED])])}
+  }
+  if(name.n){const r=await weigh([{src:"nome",n:name.n},...more]);return r.conf==="one"?{...r,conf:"name"}:r}
+  if(used.n)return{n:used.n,src:["nome"],conf:more.some(x=>alike(x.n,used.n))?"ok":"used"};
+  if(more.length)return weigh(more);
+  return{n:0,src:[],conf:s?.down||(works.length&&!net.up)||quiet?"error":"none"};        // alguma fonte não respondeu: tenta de novo mais tarde
 }
-const pagesInfoOf=r=>({conf:r.conf,src:r.src||[],alt:r.alt||[],at:Date.now()});
-// texto que explica de onde veio o número de páginas
-function pagesNote(b){
-  const i=b.pagesInfo,has=+b.pages>0;if(!i)return"";const s=(i.src||[]).join(", ");
-  if(i.conf==="user")return has?"Informado por você.":"";
-  if(!has)return i.conf==="none"?"Não encontrei em nenhuma fonte. Informe em Editar informações.":"";
-  if(i.conf==="ok")return`Confirmado em ${(i.src||[]).length} fontes: ${s}.`;
-  if(i.conf==="one")return`Encontrado em uma fonte: ${s}.`;
-  if(i.conf==="conflict")return`As fontes não batem: ${[`${b.pages} (${s})`,...(i.alt||[]).map(a=>`${a.n} (${(a.src||[]).join(", ")})`)].join(" · ")}. Confira.`;
-  if(i.conf==="same")return`De outra tiragem da mesma edição (${s}).`;
-  if(i.conf==="est")return"Estimado pelos outros volumes da série. Confira.";
-  return"";
-}
-const pagesDoubt=b=>["est","conflict"].includes(b.pagesInfo?.conf);
+const pagesInfoOf=r=>({conf:r.conf,src:r.src||[],v:PGV,at:Date.now()});
 
-/* ---------- preenche sozinho as obras que estão sem número de páginas ---------- */
-const DAYMS=864e5;
+/* ---------- preenche e confere sozinho as obras da coleção ---------- */
 function pagesNeed(b,now=Date.now()){
-  const i=b.pagesInfo,age=now-(i?.at||0);
-  if(i?.conf==="user")return false;
-  if(+b.pages>0)return i?.conf==="est"&&age>7*DAYMS; // estimativas: tenta achar o número certo uma vez por semana
-  return !i||age>(i.conf==="none"?3:1)*DAYMS;           // sem número: tenta de novo a cada 3 dias
+  const i=b.pagesInfo||{};
+  if(i.conf==="user")return false;                       // o número digitado pela pessoa nunca é trocado
+  if(+b.pages>0)return i.v!==PGV;                        // número de antes desta busca: confere uma vez
+  return i.v!==PGV||now-(i.at||0)>DAYMS*[1,3,7][Math.min((i.tries||1)-1,2)]; // sem número: procura agora e, se não achar, de novo em 1, 3 e 7 dias
 }
-let pagesRunning=false;
+// número de antes de o app anotar a origem: se é igual ao das bases antigas, foi o app que preencheu
+async function oldAuto(b){const i=cleanIsbn(b.isbn);return validIsbn(i)&&(await pagesElsewhere(to13(i),true)).some(x=>x.n===+b.pages)}
+// guarda o resultado; devolve "new" (entrou um número), "fix" (corrigiu o que havia) ou ""
+async function applyPages(id,r){
+  let b=books.find(x=>x.id===id);if(!b||b.pagesInfo?.conf==="user"||r.conf==="error")return"";
+  const old=+b.pages||0,est=b.pagesInfo?.conf==="est",keep=()=>({...b,pagesInfo:{...(b.pagesInfo||{conf:"old"}),v:PGV,at:Date.now()}}); // est: estimativa da versão anterior
+  if(!(r.n>0)){
+    if(old&&!est)await saveBook(keep());
+    else await saveBook({...b,pages:"",pagesInfo:{...pagesInfoOf({conf:"none"}),tries:(b.pagesInfo?.v===PGV&&b.pagesInfo.tries||0)+1}});
+    return"";
+  }
+  if(old&&old!==r.n&&!est){
+    // pode ter sido digitado pela pessoa: só troca se o app mesmo preencheu, ou se as fontes confirmam um número bem diferente
+    const mine=!b.pagesInfo&&!(r.conf==="ok"&&!alike(old,r.n))&&!(await oldAuto(b));
+    b=books.find(x=>x.id===id);if(!b||b.pagesInfo?.conf==="user"||(+b.pages||0)!==old)return""; // mudou enquanto conferia
+    if(mine||+b.page>r.n){await saveBook(keep());return""}
+  }
+  await saveBook({...b,pages:r.n,pagesInfo:pagesInfoOf(r)});
+  return old===r.n?"":old&&!est?"fix":"new";
+}
+let pagesRunning=false,pagesTimer=0,pagesTold=false;
+function schedulePages(ms=2500){clearTimeout(pagesTimer);pagesTimer=setTimeout(fillMissingPages,ms)}
 async function fillMissingPages(){
   if(pagesRunning||!navigator.onLine||!books.length)return;
-  if(splash.isOn()){setTimeout(fillMissingPages,1500);return}
+  if(splash.isOn()){schedulePages(1500);return}
+  const st={lendo:0,nao:1,lido:2,abandonado:3},empty=b=>!(+b.pages>0)||b.pagesInfo?.conf==="est";
+  const list=books.filter(b=>pagesNeed(b)).sort((a,b)=>empty(b)-empty(a)||(st[statusOf(a)]??9)-(st[statusOf(b)]??9)).map(b=>b.id);
+  if(!list.length)return;
   pagesRunning=true;
-  try{
-    const st={lendo:0,nao:1,lido:2,abandonado:3};
-    const list=books.filter(b=>pagesNeed(b)).sort((a,b)=>(st[statusOf(a)]??9)-(st[statusOf(b)]??9));
-    if(!list.length)return;
-    const total=list.length;let found=0,since=0;
-    if(total>=3)toast(`Procurando o número de páginas de ${total} obras…`);
-    for(const b0 of list){
-      if(!navigator.onLine)break;
-      const cur=books.find(x=>x.id===b0.id);if(!cur||!pagesNeed(cur))continue;
-      let r;try{r=await findPages(cur,{bg:true})}catch(e){r={n:0,conf:"none"}}
-      const now=books.find(x=>x.id===b0.id);if(!now||!pagesNeed(now))continue; // apagada ou preenchida enquanto procurava
-      if(r.n>0){await saveBook({...now,pages:r.n,pagesInfo:pagesInfoOf(r)});found++;since++}
-      else await saveBook({...now,pagesInfo:{...(now.pagesInfo||{}),conf:now.pages>0?now.pagesInfo?.conf||"est":"none",at:Date.now()}});
-      if(since>=5){since=0;pagesRefresh()}
-      await new Promise(res=>setTimeout(res,350));
-    }
-    if(found){pagesRefresh();toast(total===1?"Número de páginas encontrado.":`Número de páginas encontrado para ${found} de ${total} obras.`)}
-  }finally{pagesRunning=false}
+  const miss=new Set(books.filter(b=>pagesNeed(b)&&empty(b)).map(b=>b.id));let k=0,found=0,fixed=0,since=0,fails=0,errs=0;
+  if(miss.size>=3&&!pagesTold){pagesTold=true;toast(`Procurando o número de páginas de ${miss.size} obras…`)}
+  const worker=async()=>{
+    while(k<list.length&&fails<6&&navigator.onLine){
+      const id=list[k++],b=books.find(x=>x.id===id);if(!b||!pagesNeed(b))continue;
+      let r;try{r=await findPages(b,{bg:true})}catch(e){r={n:0,conf:"error"}}
+      if(r.conf==="error"){fails++;errs++;continue}
+      fails=0;const got=await applyPages(id,r);
+      if(r.n>0&&miss.has(id))found++;else if(got==="fix")fixed++;
+      if(got&&++since>=6){since=0;pagesRefresh()}
+    }};
+  try{await Promise.all([worker(),worker(),worker()])}finally{pagesRunning=false}
+  pagesRefresh();
+  if(found)toast(miss.size===1?"Número de páginas encontrado.":`Número de páginas encontrado para ${found} de ${miss.size} obras.`);
+  else if(fixed)toast(fixed===1?"Número de páginas corrigido em 1 obra.":`Número de páginas corrigido em ${fixed} obras.`);
+  if(books.some(b=>pagesNeed(b)&&!list.includes(b.id)))schedulePages(3000); // chegou obra nova enquanto procurava
+  else if(errs)schedulePages(3e5);                                          // alguma fonte não respondeu: tenta de novo em 5 minutos
 }
-function pagesRefresh(id){
+// procura já o número de uma obra (tela da obra e "Em leitura")
+const pagesNow=new Map();
+function searchPagesNow(id){
+  if(pagesNow.has(id))return pagesNow.get(id);
+  const p=(async()=>{const b=books.find(x=>x.id===id);if(!b||+b.pages>0||!navigator.onLine)return false;try{return await applyPages(id,await findPages(b))}catch(e){return false}})().finally(()=>pagesNow.delete(id));
+  pagesNow.set(id,p);return p;
+}
+// sem número e sem uma procura recente: vale tentar agora
+const pagesSoon=b=>navigator.onLine&&!(+b.pages>0)&&(pagesNow.has(b.id)||b.pagesInfo?.v!==PGV||Date.now()-(b.pagesInfo?.at||0)>6e5);
+function pagesRefresh(){
   if(modalOpen||selMode)return;
-  if(view==="list")rList(true);
-  else if(view==="info"&&(!id||detailId===id))rInfo();
+  if(view==="list")rList(true);else if(view==="info")rInfo();
 }
-addEventListener("online",()=>setTimeout(fillMissingPages,2000));
+addEventListener("online",()=>schedulePages(2000));
 
 function testImg(url,ms=7000){return new Promise(res=>{if(!url)return res(false);const i=new Image();const t=setTimeout(()=>{i.src="";res(false)},ms);i.referrerPolicy="no-referrer";i.onload=()=>{clearTimeout(t);res(i.naturalWidth>40&&i.naturalHeight>40)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=url})}
 async function coverCandidates(d){
@@ -843,6 +984,7 @@ async function coverCandidates(d){
   if(i13){
     try{const g=fromGoogle((await getJSON(gb(`q=isbn:${i13}`),6000)).items?.[0]);if(g?.cover)list.push(g.cover)}catch(e){}
     list.push(`https://covers.openlibrary.org/b/isbn/${i13}-L.jpg?default=false`);
+    try{list.push(...sameTitle((await shopsByIsbn(i13)).items,[d.title]).map(x=>x.cover).filter(Boolean))}catch(e){}
   }
   if(d.title){try{const j=await getJSON(gb(`q=${encodeURIComponent("intitle:"+d.title+(d.author?" inauthor:"+d.author.split(",")[0]:""))}&maxResults=5`),6000);for(const it of j.items||[]){const g=fromGoogle(it);if(g?.cover)list.push(g.cover)}}catch(e){}}
   if(d.category==="manga"&&d.title){const a=await anilist(d.title);if(a?.match&&a.cover)list.push(a.cover)}
@@ -850,30 +992,44 @@ async function coverCandidates(d){
 }
 async function findCover(d,skip=0){const c=await coverCandidates(d);let n=0;for(const u of c){if(await testImg(u)){if(n++>=skip)return u}}return ""}
 async function searchText(q){
-  try{const j=await getJSON(gb(`q=${encodeURIComponent(q)}&maxResults=12&printType=books`));const r=(j.items||[]).map(fromGoogle).filter(Boolean).map(x=>({...x,authorTrusted:true}));if(r.length)return r}catch(e){}
+  const google=gbFetch(gb(`q=${encodeURIComponent(q)}&maxResults=12&printType=books`)).then(j=>(j.items||[]).map(fromGoogle).filter(Boolean).map(x=>({...x,authorTrusted:true}))).catch(()=>[]);
+  const t=norm(q),shops=t.length<2?[]:Promise.all(SHOPS.slice(0,2).map(a=>shopFind(a,t,12).catch(()=>[]))).then(R=>{
+    const seen=new Set(),out=[];
+    for(let i=0;i<12;i++)for(const L of R){const x=L[i];if(x&&x.isbn&&!seen.has(x.isbn)){seen.add(x.isbn);out.push({...shopResult(x),authorTrusted:!!x.authors.length})}}
+    const br=x=>/^97[89](85|65)/.test(x.isbn);return[...out.filter(br),...out.filter(x=>!br(x))].slice(0,12)});
+  const [g,sh]=await Promise.all([google,shops]),pt=LANG.startsWith("pt"),A=pt?sh:g,B=pt?g:sh,ids=new Set(A.map(x=>x.isbn).filter(Boolean));
+  const r=[...A,...B.filter(x=>!x.isbn||!ids.has(x.isbn))].slice(0,20);if(r.length)return r;
   const j=await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=12&fields=title,author_name,first_publish_year,isbn,cover_i,publisher,subject,number_of_pages_median`);
   return (j.docs||[]).map(v=>{const i=(v.isbn||[]).map(cleanIsbn).find(x=>x.length===13&&validIsbn(x)&&/^97[89]65|^97885/.test(x))||(v.isbn||[]).map(cleanIsbn).find(x=>x.length===13&&validIsbn(x))||"";const c=parseCredits(v.author_name||[]);return{title:v.title,author:c.authors.slice(0,3).join(", "),editors:c.editors,publisher:(v.publisher||[])[0]||"",releaseDate:v.first_publish_year?String(v.first_publish_year):"",pages:+v.number_of_pages_median||0,cover:v.cover_i?`https://covers.openlibrary.org/b/id/${v.cover_i}-L.jpg`:"",isbn:i,catText:(v.subject||[]).slice(0,15).join(" "),source:"Open Library",authorTrusted:true}});
 }
+const caseScore=t=>String(t).split(/[\s:–-]+/).reduce((n,w,i)=>{const up=/^\p{Lu}/u.test(w);return n+(i&&SMALL.has(w.toLocaleLowerCase("pt-BR"))?(up?-1:0):up?1:0)},0);
 async function toDraft(r,isbn){
   const category=await guessCat(r,tab);
   const br=/^978(85|65)/.test(isbn||"");
   let author=fixCaps(r.author||""),editorChief=br?fixCaps((r.editors||[])[0]||""):"";
   let {base,edition,vol}=parseTitle(r.title,category);
-  for(const t of r.titles||[]){const p=parseTitle(t,category);if(norm(p.base)!==norm(base))continue;if(!vol&&p.vol)vol=p.vol;if(!edition&&p.edition)edition=p.edition}
+  const flat=x=>norm(x).replace(/ /g,""),shopT=category==="livro"?[]:(r.shopNames||[]).map(t=>shopName(t,category)),names=[...(r.titles||[]).map(t=>parseTitle(t,category)),...shopT];
+  const most=L=>{const c=new Map();for(const x of L)if(x)c.set(x,(c.get(x)||0)+1);return[...c].sort((a,b)=>b[1]-a[1])[0]||["",0]};
+  // a CBL às vezes erra o nome: se duas livrarias concordam e não têm nenhuma palavra em comum com ele, vale o delas
+  const [k,n]=most(shopT.map(x=>flat(x.base)));
+  if(n>1&&!shopT.some(x=>titleWords(x.base).some(w=>titleWords(base).includes(w)))){base=shopT.find(x=>flat(x.base)===k).base;edition=""}
+  for(const p of names)if(flat(p.base)===flat(base)){if(!vol&&p.vol)vol=p.vol;if(!edition&&p.edition)edition=p.edition;if(caseScore(p.base)>caseScore(base))base=p.base}
+  if(!vol)vol=most(shopT.map(x=>x.vol))[0];
+  if(!edition){const [e,c]=most(shopT.map(x=>x.edition));if(c>1)edition=e}
   let volNote="",aniKey="";
   if(category==="manga"){
     const a=await anilist(base||r.title);
     if(a?.match){if(a.authors)author=a.authors;if(!editorChief)editorChief=br?a.edPT:a.edJP;if(!vol&&a.volumes!==1)volNote="volume";
       aniKey=a.key;
-      if(isRomaji(base,a)){const alt=(r.titles||[]).map(t=>parseTitle(t,category)).find(p=>p.base&&!isRomaji(p.base,a));base=alt?alt.base:editionName(a,category)}}
+      if(isRomaji(base,a)){const alt=names.filter(p=>p.base&&!isRomaji(p.base,a)).sort((x,y)=>caseScore(y.base)-caseScore(x.base))[0];base=alt?alt.base:editionName(a,category)}}
     else{if(!vol)volNote="volume";if(!r.authorTrusted)author=author.split(", ")[0]||""}
   }
   base=canonSeries(base,category,aniKey);
   if(!edition)edition=siblingEdition(base,category);
   // número de páginas: busca cruzada nas fontes (veja findPages)
-  let pg={n:0,conf:"none",src:[],alt:[]};
+  let pg={n:0,conf:"none",src:[]};
   if(navigator.onLine){try{pg=await findPages({isbn,series:base,volume:vol,edition,publisher:fixCaps(r.publisher||""),category,title:r.title})}catch(e){}}
-  if(!pg.n&&okPages(r.pages)&&!isbn)pg={n:okPages(r.pages),conf:"one",src:[r.source||"Google Books"],alt:[]};
+  if(!pg.n&&okPages(r.pages))pg={n:okPages(r.pages),conf:"one",src:["google"]};
   return{pages:pg.n?String(pg.n):"",pagesInfo:pg.n?pagesInfoOf(pg):null,pagesAuto:pg.n?String(pg.n):"",series:base,edition,volume:vol,aniKey,title:buildTitle(base,vol,edition),author,editorChief:editorChief||"",publisher:fixCaps(r.publisher||""),releaseDate:r.releaseDate||"",category,isbn:isbn||"",coverUrl:r.cover||"",coverData:"",source:r.source||"",autoCover:true,volNote};
 }
 
@@ -1102,17 +1258,10 @@ const T=[
 ["1 obra na coleção","1 obra na coleção","1 title in collection","1 obra en la colección","1 opera nella collezione","1 Werk in der Sammlung"],
 ["1 obra selecionada","1 obra selecionada","1 title selected","1 obra seleccionada","1 opera selezionata","1 Werk ausgewählt"],
 ["1 obra foi revisada para o novo padrão.","1 obra foi revista para o novo padrão.","1 title was updated to the new format.","1 obra se actualizó al nuevo formato.","1 opera è stata aggiornata al nuovo formato.","1 Werk wurde an das neue Format angepasst."],
-["Estimado pelos outros volumes da série. Confira.","Estimado pelos outros volumes da série. Confirme.","Estimated from the other volumes in the series. Please check.","Estimado a partir de los otros volúmenes de la serie. Revísalo.","Stimato dagli altri volumi della serie. Controlla.","Anhand der anderen Bände der Reihe geschätzt. Bitte prüfen."],
-["Informado por você.","Indicado por si.","Entered by you.","Introducido por ti.","Inserito da te.","Von dir eingegeben."],
-["Não encontrei em nenhuma fonte. Informe em Editar informações.","Não encontrei em nenhuma fonte. Indique em Editar informações.","Not found in any source. Add it in Edit details.","No lo encontré en ninguna fuente. Añádelo en Editar información.","Non trovato in nessuna fonte. Inseriscilo in Modifica informazioni.","In keiner Quelle gefunden. Trage sie unter Angaben bearbeiten ein."],
-["Não encontrei o número de páginas. Se souber, preencha.","Não encontrei o número de páginas. Se souber, preencha.","Couldn't find the number of pages. Fill it in if you know it.","No encontré el número de páginas. Si lo sabes, rellénalo.","Non ho trovato il numero di pagine. Se lo conosci, inseriscilo.","Seitenzahl nicht gefunden. Trage sie ein, wenn du sie kennst."],
-["Procurar de novo","Procurar de novo","Search again","Buscar de nuevo","Cerca di nuovo","Erneut suchen"],
 ["Procurando…","A procurar…","Searching…","Buscando…","Ricerca…","Suche läuft…"],
 ["Número de páginas encontrado.","Número de páginas encontrado.","Number of pages found.","Número de páginas encontrado.","Numero di pagine trovato.","Seitenzahl gefunden."],
-["Ainda não encontrei o número de páginas em nenhuma fonte.","Ainda não encontrei o número de páginas em nenhuma fonte.","The number of pages isn't in any source yet.","Todavía no encontré el número de páginas en ninguna fuente.","Non ho ancora trovato il numero di pagine in nessuna fonte.","Die Seitenzahl ist noch in keiner Quelle zu finden."],
-["Confira o total de páginas: o número salvo é uma estimativa.","Confirme o total de páginas: o número guardado é uma estimativa.","Check the total pages: the saved number is an estimate.","Revisa el total de páginas: el número guardado es una estimación.","Controlla il totale delle pagine: il numero salvato è una stima.","Prüfe die Gesamtseitenzahl: Die gespeicherte Zahl ist geschätzt."],
-["As fontes não batem sobre o total de páginas. Confira o número.","As fontes não coincidem quanto ao total de páginas. Confirme o número.","The sources disagree on the total pages. Please check the number.","Las fuentes no coinciden en el total de páginas. Revisa el número.","Le fonti non concordano sul totale delle pagine. Controlla il numero.","Die Quellen nennen unterschiedliche Seitenzahlen. Bitte prüfe die Zahl."],
-["Sem internet agora. Tente de novo mais tarde.","Sem internet agora. Tente de novo mais tarde.","No internet right now. Try again later.","Sin internet ahora. Inténtalo más tarde.","Nessuna connessione ora. Riprova più tardi.","Gerade kein Internet. Versuche es später noch einmal."],
+["Número de páginas corrigido em 1 obra.","Número de páginas corrigido em 1 obra.","Number of pages corrected for 1 title.","Número de páginas corregido en 1 obra.","Numero di pagine corretto per 1 opera.","Seitenzahl bei 1 Werk korrigiert."],
+["Procurando o número de páginas…","A procurar o número de páginas…","Looking up the number of pages…","Buscando el número de páginas…","Ricerca del numero di pagine…","Seitenzahl wird gesucht…"],
 ];
 // Frases com números ou nomes no meio: [padrão, pt-PT, inglês, espanhol, italiano, alemão]. $1, $2… são as partes variáveis.
 const P=[
@@ -1145,7 +1294,6 @@ const P=[
 [/^Alterações salvas\. 1 outro volume passou para (.+)\.$/,"Alterações guardadas. 1 outro volume passou para $1.","Changes saved. 1 other volume changed to $1.","Cambios guardados. 1 volumen más pasó a $1.","Modifiche salvate. Un altro volume è passato a $1.","Änderungen gespeichert. 1 weiterer Band wurde zu $1."],
 [/^Adicionado em (.+?)\.$/,"Adicionado em $1.","Added to $1.","Añadido a $1.","Aggiunto a $1.","Zu $1 hinzugefügt."],
 [/^Vai aparecer como: (.+)$/,"Vai aparecer como: $1","Will appear as: $1","Aparecerá como: $1","Apparirà come: $1","Wird angezeigt als: $1"],
-[/^Dados de: (.+)\. Confira antes de salvar\.$/,"Dados de: $1. Verifique antes de guardar.","Data from: $1. Check before saving.","Datos de: $1. Revísalos antes de guardar.","Dati da: $1. Controlla prima di salvare.","Daten von: $1. Vor dem Speichern prüfen."],
 [/^ISBN lido: (.+)$/,"ISBN lido: $1","ISBN read: $1","ISBN leído: $1","ISBN letto: $1","ISBN gelesen: $1"],
 [/^Sincronizado com (.+)\.$/,"Sincronizado com $1.","Synced with $1.","Sincronizado con $1.","Sincronizzato con $1.","Synchronisiert mit $1."],
 [/^Conectado como (.*)\. Sua coleção fica salva na nuvem e aparece em qualquer aparelho em que você entrar com esta conta\.$/,"Sessão iniciada como $1. A sua coleção fica guardada na nuvem e aparece em qualquer dispositivo onde iniciar sessão com esta conta.","Signed in as $1. Your collection is saved in the cloud and shows up on any device where you sign in with this account.","Sesión iniciada como $1. Tu colección se guarda en la nube y aparece en cualquier dispositivo donde inicies sesión con esta cuenta.","Accesso effettuato come $1. La tua collezione è salvata nel cloud e compare su qualsiasi dispositivo in cui accedi con questo account.","Angemeldet als $1. Deine Sammlung ist in der Cloud gespeichert und erscheint auf jedem Gerät, auf dem du dich mit diesem Konto anmeldest."],
@@ -1153,13 +1301,9 @@ const P=[
 [/^(\d+) obras deste aparelho foram enviadas para sua conta\.$/,"$1 obras deste dispositivo foram enviadas para a sua conta.","$1 titles from this device were sent to your account.","Se enviaron $1 obras de este dispositivo a tu cuenta.","$1 opere di questo dispositivo sono state inviate al tuo account.","$1 Werke von diesem Gerät wurden an dein Konto gesendet."],
 [/^(\d+) obras foram revisadas para o novo padrão\.$/,"$1 obras foram revistas para o novo padrão.","$1 titles were updated to the new format.","$1 obras se actualizaron al nuevo formato.","$1 opere sono state aggiornate al nuovo formato.","$1 Werke wurden an das neue Format angepasst."],
 [/^Capa de (.+)$/,"Capa de $1","Cover of $1","Portada de $1","Copertina di $1","Cover von $1"],
-[/^Confirmado em (\d+) fontes: (.+)\.$/,"Confirmado em $1 fontes: $2.","Confirmed by $1 sources: $2.","Confirmado en $1 fuentes: $2.","Confermato da $1 fonti: $2.","In $1 Quellen bestätigt: $2."],
-[/^Encontrado em uma fonte: (.+)\.$/,"Encontrado numa fonte: $1.","Found in one source: $1.","Encontrado en una fuente: $1.","Trovato in una fonte: $1.","In einer Quelle gefunden: $1."],
-[/^As fontes não batem: (.+)\. Confira\.$/,"As fontes não coincidem: $1. Confirme.","The sources disagree: $1. Please check.","Las fuentes no coinciden: $1. Revísalo.","Le fonti non concordano: $1. Controlla.","Die Quellen weichen ab: $1. Bitte prüfen."],
-[/^De outra tiragem da mesma edição \((.+)\)\.$/,"De outra tiragem da mesma edição ($1).","From another printing of the same edition ($1).","De otra tirada de la misma edición ($1).","Da un'altra tiratura della stessa edizione ($1).","Aus einer anderen Auflage derselben Ausgabe ($1)."],
 [/^Procurando o número de páginas de (\d+) obras…$/,"A procurar o número de páginas de $1 obras…","Looking up the number of pages for $1 titles…","Buscando el número de páginas de $1 obras…","Ricerca del numero di pagine di $1 opere…","Seitenzahl für $1 Werke wird gesucht…"],
+[/^Número de páginas corrigido em (\d+) obras\.$/,"Número de páginas corrigido em $1 obras.","Number of pages corrected for $1 titles.","Número de páginas corregido en $1 obras.","Numero di pagine corretto per $1 opere.","Seitenzahl bei $1 Werken korrigiert."],
 [/^Número de páginas encontrado para (\d+) de (\d+) obras\.$/,"Número de páginas encontrado para $1 de $2 obras.","Number of pages found for $1 of $2 titles.","Número de páginas encontrado para $1 de $2 obras.","Numero di pagine trovato per $1 opere su $2.","Seitenzahl für $1 von $2 Werken gefunden."],
-[/^Número de páginas atualizado: (\d+)\.$/,"Número de páginas atualizado: $1.","Number of pages updated: $1.","Número de páginas actualizado: $1.","Numero di pagine aggiornato: $1.","Seitenzahl aktualisiert: $1."],
 ];
 const LL=["pt-PT","en","es","it","de"];
 LL.forEach((l,i)=>{I18N[l]={};for(const r of T)I18N[l][r[0]]=r[i+1]});
@@ -1512,23 +1656,30 @@ function confirmDelete(ids){
       rList(true);paintDrawer();
     }});
 }
-// pergunta em qual página o leitor está (e o total de páginas, se a obra ainda não tiver)
-function askProgress(id,done){
-  const b=books.find(x=>x.id===id);if(!b){done?.(false);return}
-  const need=!(+b.pages>0),doubt=!need&&pagesDoubt(b),ask=need||doubt;
+// pergunta em qual página o leitor está; o total só é pedido se nenhuma fonte tiver a obra
+async function askProgress(id,done){
+  let b=books.find(x=>x.id===id);if(!b){done?.(false);return}
+  if(!(+b.pages>0)&&navigator.onLine){
+    const had=modalOpen,at=view+detailId;
+    if(had){$("mP").textContent="Procurando o número de páginas…";$("mYes").disabled=$("mNo").disabled=true}else toast("Procurando o número de páginas…");
+    await Promise.race([searchPagesNow(id),new Promise(r=>setTimeout(r,8000))]);
+    $("mYes").disabled=$("mNo").disabled=false;
+    if(had!==modalOpen||at!==view+detailId){if(view==="status")rStatus();return} // a pessoa saiu enquanto o app procurava
+    b=books.find(x=>x.id===id)||b;
+  }
+  const need=!(+b.pages>0);
   openModal({yes:"Salvar",no:"Agora não",
     title:"Em qual página você está?",
-    text:need?"Informe também o número total de páginas da obra para calcular o progresso.":doubt?(b.pagesInfo.conf==="est"?"Confira o total de páginas: o número salvo é uma estimativa.":"As fontes não batem sobre o total de páginas. Confira o número."):`Esta obra tem ${b.pages} páginas.`,
-    fields:[{id:"mPage",label:"Página atual",value:b.page||""},...(ask?[{id:"mPages",label:"Total de páginas",value:need?"":String(b.pages)}]:[])],
+    text:need?"Informe também o número total de páginas da obra para calcular o progresso.":`Esta obra tem ${b.pages} páginas.`,
+    fields:[{id:"mPage",label:"Página atual",value:b.page||""},...(need?[{id:"mPages",label:"Total de páginas",value:""}]:[])],
     onNo:()=>done?.(false),
     onYes:async v=>{
-      const pages=ask?parseInt(v.mPages,10):+b.pages,page=parseInt(v.mPage,10);
+      const pages=need?parseInt(v.mPages,10):+b.pages,page=parseInt(v.mPage,10);
       if(!(page>=0))return"Digite o número da página em que você está.";
       if(!(pages>0))return"Digite o total de páginas da obra.";
       if(page>pages)return`A página não pode ser maior que ${pages}.`;
       const cur=books.find(x=>x.id===id)||b;
-      const pi=ask?{conf:"user",at:Date.now()}:cur.pagesInfo;
-      try{await saveBook({...cur,page,pages,pageAt:Date.now(),...(pi?{pagesInfo:pi}:{})});toast(`Progresso de leitura: ${Math.round(page/pages*100)}%.`)}catch(e){toast("Não foi possível salvar. Tente de novo.");return}
+      try{await saveBook({...cur,page,pages,pageAt:Date.now(),...(need?{pagesInfo:{conf:"user",v:PGV,at:Date.now()}}:{})});toast(`Progresso de leitura: ${Math.round(page/pages*100)}%.`)}catch(e){toast("Não foi possível salvar. Tente de novo.");return}
       done?.(true);
     }});
 }
@@ -1572,8 +1723,7 @@ function rInfo(){
       ${row("Editor chefe da versão",esc(b.editorChief))}
       ${row("Edição",esc(edOf(b)))}
       ${b.category!=="livro"||volOf(b)?row("Volume",esc(volOf(b)||"Único")):""}
-      ${(()=>{const t=pagesNote(b),retry=!(+b.pages>0)||pagesDoubt(b);if(!(+b.pages>0)&&!t)return"";
-        return`<div class="irow"><dt>Número de páginas</dt><dd>${+b.pages>0?esc(String(b.pages)):"—"}${t?`<small class="pnote${pagesDoubt(b)||!(+b.pages>0)?" warn":""}">${esc(t)}</small>`:""}${retry?`<button class="linkbtn" id="iPgRetry">Procurar de novo</button>`:""}</dd></div>`})()}
+      ${+b.pages>0?row("Número de páginas",esc(String(b.pages))):pagesSoon(b)?`<div class="irow" id="iPg"><dt>Número de páginas</dt><dd class="soon">Procurando…</dd></div>`:""}
       ${row("Editora",esc(b.publisher))}
       ${row("Lançamento",fmtDate(b.releaseDate))}
       ${row("Categoria",esc(CATN[b.category]))}
@@ -1588,15 +1738,7 @@ function rInfo(){
   $("iEdit").onclick=()=>{draft=null;nav("edit",{id:b.id})};
   if($("iProg"))$("iProg").onclick=()=>askProgress(b.id,()=>{closeModal();rInfo()});
   if($("iCov"))$("iCov").onclick=()=>openViewer(coverSrc(b),b.title);
-  if($("iPgRetry"))$("iPgRetry").onclick=async e=>{
-    const btn=e.currentTarget;if(!navigator.onLine){toast("Sem internet agora. Tente de novo mais tarde.");return}
-    btn.disabled=true;btn.textContent="Procurando…";
-    let r;try{r=await findPages(b)}catch(err){r={n:0,conf:"none"}}
-    const cur=books.find(x=>x.id===b.id);if(!cur)return;
-    if(r.n>0){await saveBook({...cur,pages:r.n,pagesInfo:pagesInfoOf(r)});toast(`Número de páginas atualizado: ${r.n}.`)}
-    else{await saveBook({...cur,pagesInfo:{...(cur.pagesInfo||{}),conf:+cur.pages>0?(cur.pagesInfo?.conf||"est"):"none",at:Date.now()}});toast("Ainda não encontrei o número de páginas em nenhuma fonte.")}
-    if(view==="info"&&detailId===b.id)rInfo();
-  };
+  if($("iPg"))searchPagesNow(b.id).then(()=>{if(view!=="info"||detailId!==b.id)return;const c=books.find(x=>x.id===b.id);if(+c?.pages>0&&!modalOpen)rInfo();else $("iPg")?.remove()});
 }
 
 /* =========================================================
@@ -1770,17 +1912,25 @@ function rForm(kind){
     <label class="field"><span>Categoria</span><select id="cCat">${CATS.map(([k])=>`<option value="${k}" ${k===d.category?"selected":""}>${CATN[k]}</option>`).join("")}</select></label></div>
     <div class="row2"><label class="field"><span>Editora</span><input id="cPub" value="${esc(d.publisher)}"></label>
     <label class="field"><span>Número de páginas</span><input id="cPages" inputmode="numeric" value="${esc(d.pages||"")}"></label></div>
-    <p class="note pgnote" id="pgNote" aria-live="polite"></p>
     <label class="field"><span>ISBN</span><input id="cIsbn" inputmode="numeric" value="${esc(d.isbn)}"></label>
-    ${d.source?`<p class="note">Dados de: ${esc(d.source)}. Confira antes de salvar.</p>`:""}
     <div class="btnrow"><button class="btn" id="cAdd">${isEdit?"Salvar alterações":"Adicionar à coleção"}</button><button type="button" class="btn alt" id="cCancel">Cancelar</button></div>
   </form>`;
   const sync=()=>{d.pages=$("cPages").value.replace(/\D/g,"");d.series=$("cTitle").value;d.edition=$("cEdn").value;d.volume=$("cVol").value.replace(/\D/g,"").replace(/^0+(?=\d)/,"");d.title=buildTitle(d.series.trim(),d.volume,normEdition(d.edition));d.author=$("cAuthor").value;d.editorChief=$("cEd").value;d.isbn=cleanIsbn($("cIsbn").value);d.publisher=$("cPub").value;d.releaseDate=$("cDate").value;d.category=$("cCat").value;$("cGoogle").href=gImg(d);$("cPreview").textContent=d.series.trim()?"Vai aparecer como: "+d.title:""};
   const pc=()=>{$("cCov").innerHTML=coverHTML({title:d.title||"Sem título",coverUrl:d.coverUrl,coverData:d.coverData},"big")};
-  const pn=()=>{const typed=(d.pages||"")!==(d.pagesAuto||"");const t=typed?(d.pages?"Informado por você.":""):(d.pagesInfo?pagesNote({pages:d.pages,pagesInfo:d.pagesInfo}):(d.pages?"":"Não encontrei o número de páginas. Se souber, preencha."));const e=$("pgNote");e.textContent=t;e.classList.toggle("warn",!typed&&pagesDoubt(d));e.hidden=!t};
-  ["cTitle","cEdn","cVol","cAuthor","cEd","cIsbn","cPub","cPages","cDate","cCat"].forEach(i=>$(i).addEventListener("input",()=>{sync();if(i==="cPages")pn();if(i==="cTitle"||i==="cVol"||i==="cEdn"){pc();if(i==="cVol")$("volSt")?.remove()}}));
-  $("cCat").addEventListener("change",sync);
-  sync();pc();pn();
+  ["cTitle","cEdn","cVol","cAuthor","cEd","cIsbn","cPub","cPages","cDate","cCat"].forEach(i=>$(i).addEventListener("input",()=>{sync();if(i!=="cPages"&&i!=="cAuthor"&&i!=="cEd"&&i!=="cDate")autoPages();if(i==="cTitle"||i==="cVol"||i==="cEdn"){pc();if(i==="cVol")$("volSt")?.remove()}}));
+  $("cCat").addEventListener("change",()=>{sync();autoPages()});
+  let pgT=0,pgN=0;
+  const mine=()=>(d.pages||"")!==(d.pagesAuto||"")||(d.pages&&(!d.pagesInfo||/^(user|old)$/.test(d.pagesInfo.conf))); // número da pessoa: o app não mexe
+  const autoPages=()=>{
+    clearTimeout(pgT);if(mine()||!navigator.onLine||!d.series.trim())return;
+    pgT=setTimeout(async()=>{
+      const n=++pgN;if(!d.pages)$("cPages")?.setAttribute("placeholder","Procurando…");
+      let r=null;try{r=await findPages({_id:d._id,isbn:d.isbn,series:d.series.trim(),volume:d.volume,edition:normEdition(d.edition),publisher:d.publisher,category:d.category,title:d.title})}catch(e){}
+      if(n!==pgN||draft!==d||!$("cPages"))return;$("cPages").removeAttribute("placeholder");
+      if(!r?.n||mine())return;
+      d.pages=d.pagesAuto=String(r.n);d.pagesInfo=pagesInfoOf(r);$("cPages").value=d.pages;
+    },900)};
+  sync();pc();if(!d.pages)autoPages();
   let skip=0;
   const auto=async next=>{if(!navigator.onLine){$("covSt").textContent="Sem internet para procurar capas.";return}
     const st=$("covSt");st.textContent="Procurando capa…";$("cAuto").disabled=true;
@@ -1799,14 +1949,15 @@ function rForm(kind){
     if(isbn&&books.some(b=>b.isbn===isbn&&b.id!==selfId)){toast("Já existe outra obra com esse ISBN na coleção.");return}
     const pagesNum=d.pages?parseInt(d.pages,10):"";
     // de onde veio o número: se a pessoa digitou, vale o dela; se ficou vazio, o app procura sozinho depois
-    const pagesInfo=!pagesNum?undefined:((d.pages||"")!==(d.pagesAuto||"")?{conf:"user",at:Date.now()}:(d.pagesInfo||undefined));
-    const data={pages:pagesNum,pagesInfo,title:buildTitle(series,d.volume,edition),series,edition,volume:d.volume,author:fixCaps(d.author.trim()),editorChief:fixCaps(d.editorChief.trim()),publisher:fixCaps(d.publisher.trim()),aniKey:d.aniKey||"",releaseDate:d.releaseDate.trim(),category:d.category,isbn,coverUrl:d.coverUrl||"",coverData:d.coverData||""};
+    const typed=(d.pages||"")!==(d.pagesAuto||""),before=isEdit?books.find(x=>x.id===selfId):null,moved=!!before&&!typed&&d.pagesInfo?.conf!=="user"&&!!d.pagesInfo&&cleanIsbn(before.isbn)!==isbn; // trocou o ISBN: procura de novo
+    const pagesInfo=!pagesNum||moved?undefined:typed?{conf:"user",v:PGV,at:Date.now()}:(d.pagesInfo||undefined);
+    const data={pages:moved?"":pagesNum,pagesInfo,title:buildTitle(series,d.volume,edition),series,edition,volume:d.volume,author:fixCaps(d.author.trim()),editorChief:fixCaps(d.editorChief.trim()),publisher:fixCaps(d.publisher.trim()),aniKey:d.aniKey||"",releaseDate:d.releaseDate.trim(),category:d.category,isbn,coverUrl:d.coverUrl||"",coverData:d.coverData||""};
     let b;
     if(isEdit){const cur=books.find(x=>x.id===selfId);if(!cur){home();return}b={...cur,...data,updatedAt:Date.now()}}
     else b={id:newId(),...data,status:"nao",rating:null,finishedAt:null,comment:"",createdAt:Date.now()};
     try{await saveBook(b);const n=await spreadEdition(series,b.category,edition,b.id);draft=null;tab=b.category;query="";
       toast((isEdit?"Alterações salvas.":"Adicionado em "+CATS.find(c=>c[0]===b.category)[1]+".")+(n?` ${n} ${n>1?"outros volumes passaram":"outro volume passou"} para ${edition}.`:""));
-      isEdit?goBack():home();if(!pagesNum)setTimeout(fillMissingPages,800)}catch(err){toast("Não foi possível salvar. Tente de novo.")}};
+      isEdit?goBack():home();if(!data.pages)schedulePages(800)}catch(err){toast("Não foi possível salvar. Tente de novo.")}};
 }
 
 /* =========================================================
