@@ -750,7 +750,8 @@ function shopItem(p,shop){
   const brand=/^lc$/i.test(p.brand||"")?"":p.brand||"";
   const year=(one("ano da edicao","ano de edicao","ano edicao","ano de publicacao","numero da edicao").match(/\b(?:19|20)\d\d\b/)||[])[0]||"";
   const img=httpsUrl(p.images?.[0]?.value||"").replace(/(\/arquivos\/ids\/\d+)(?=\/)/,"$1-600-auto");
-  return{shop,name:p.name||"",pages,isbns,isbn:isbns[0]||"",publisher:(one("editora")||brand).replace(/\s*\*+\s*$/,"").replace(/\s+-\s+planet manga$/i,""),year,
+  const of=isbns.reduce((n,i)=>n||official(i),0);
+  return{shop,name:p.name||"",pages:of||pages,raw:pages,official:!!of,isbns,isbn:isbns[0]||"",publisher:(one("editora")||brand).replace(/\s*\*+\s*$/,"").replace(/\s+-\s+planet manga$/i,""),year,
     authors:shop==="escariz"?[]:[...all("autor"),...all("ilustrador")].flatMap(x=>x.split(/\s*[|;/]\s*/)),
     cover:shop==="escariz"||/indispon|sem-?imagem|no-?image/i.test(img)?"":img,cat:[].concat(p.categories||[]).join(" "),
     foreign:shop===USED&&/origem:\s*(?!brasil)\p{L}/iu.test(desc),reprint:/impress[aã]o/i.test(p.name||"")};
@@ -773,13 +774,30 @@ function sameTitle(items,titles){
 }
 
 /* =========================================================
-   Número de páginas: só números reais da edição, conferidos entre fontes independentes
-   1) o cadastro da edição nas livrarias (pelo ISBN ou, sem ele, pelo nome e volume);
-   2) nos mangás, a loja de usados, que descreve o exemplar que tem em mãos;
-   3) se os dois discordam, os outros volumes da série mostram qual número destoa;
-   4) Google Books, Open Library e CBL, pelo ISBN; 5) os outros nomes da mesma obra.
+   Números oficiais de páginas, das próprias editoras, por ISBN: JBC, Panini, NewPOP e Pipoca & Nanquim.
+   6.140 obras, coletadas em 25/12/2026. As livrarias copiam números padrão em muitos cadastros
+   (ex.: 200 páginas em quase todos os volumes de Magi), por isso o número da editora vem primeiro.
+   Cada obra: salto até o próximo ISBN em base 36 (vazio = 1) + letra do número de páginas (ou /xx em base 36).
    ========================================================= */
-const PGV=2;            // versão da busca: obras preenchidas pela busca antiga são conferidas de novo
+const OFI_KEYS="ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%()*+,-.:;=?@[]^_{|}~";
+const OFI_PAGES=[192,200,48,176,208,144,184,168,160,216,224,136,152,128,240,194,232,384,80,248,120,400,288,392,112,64,56,180,178,186,376,210,164,304,320,272,196,256,336,202,296,312,96,220,416,344,188,264,328,352];
+const OFI_DATA="asj9o9FgF1c^3/7s18/ha3#6E6E3%2=%7DAEhOnFy)5/4s/geb%3B2QA$3AA/ds3I8/e88F3F2oP4/fy#2B9A%%4$5^sFoC8FwEfP?3P*7,5/iwEG2XG10/qg13]r/imBF2*2I3;5Q3PA4/egc/c82/e0fWcL4C5#d{nPA7B2/hqE*2Jb,3A/e0G1yB3AA%G2E6A5/i6A2*I3F/c0R3Hz/dss;)O/hcAz/6qjPE2*/ie4B6,5/g0A2O1pB4/hy/4s7A2}3TB)/i0jF1hAE5{3B5,P6/dkAIjY5Zm/c8c/dccFi|8I5JiR2B3AfO4)w/e8bF1wEA2/hi#3/4sB9+2%PaA3.AA2=A/3m/76B,3P2/4i2V$B3I2OA/6c^AAR3/6aPBBP3A7CDbF5OI/3yaAM7N6Y6;3T3S5/bsNE6/3mE%2-/62X2/hi2A3$/3m$2E3D2E2AH2A3DAIPAGG/fkR/2w[5/qo9_BK5I8/2wN6/hcY2,I3/fc2[2SK2NfHD3OfK4K2=2B2P/7u/hi4X6BOH%2/782IR/i82A5U2OI2H3?2!4/f44W(-7/cgeN4?eF/bs.2;~5J2ABG3DIHe[4N8N3L2D5/mg8L2:2/2w6A2/3mA3$)2J/ja3A2BA3$gE2/xc5@2H/bs4/2w/dkaH.2APAK,R=A3/3m3BB/6k/762E2T3PA2H2T/5wDA/gg-dAMA4/2wt%4;5V3EO2AAA2F9O3A2KB{P3=/3mP/haB2A4J$*AJB%,2%2AHAA2P$/igA2/6sR5!hFaFdE)A2P/hy2A/3mA4D2$7%HQ4A/6c2A/fcAAX3+4EDDlD4FF2/2wxK4=5K?=P/ha[/4s5IJ3B4A6J7X2/goB8E2}+5J3DgLd/dc6F/kwtAP/h24*4,/ewkC4D3J5,tTP4A2EhE/42ND+G/6uW[A3/3m2DC[2C;2SHISCFF2O2}C3:9I4Y5|HU[3U5C2F3FB@?3/6sAB2=P/76G2BA#/c8AE2ADIB2/42AR3FB2SYN2-~C|C@3ETCS2FF,D2/42?AAB/62H2AK2/44A2D2BG)GRAA/cg2/f4#BI/4iA2/3m6H4L3Y2Y4I5/yo3/d4/e82IS3/coYA2[C6U2bD2YICH8Y2IF4SFQ2FLWZ2B7?X:@EOI4N2A3YUC2BCC2$K2,A/6iB2=AAJAJNA3A./cgA$/6uJII/70DAAARD/6k2AbC/20}F-2-L}/a8/a0EMSSCFAFFF7AE2/44BAAP/6i2}2R#3A/cg,HDPJIK=DA2KR/bcrAV}3?2UA6B/70.%JRA2F/3mG2AQB2A$PBA/3m2A2AAIIALA2;4BIIFMF3FN2SS3!C2CW3/3mF/6aRIG2AAG2R13/egZ2/c83%MG@4TFF2DCC;|U2/cgE3/n42HD3O2S5Z3Y(3/owS2S3-T/e02N4[3/2wS3H2I2M2F5+7S2SSS5D4Y4/e82S5M8EB3N6I[4LY/cw5SiB2K2H5A3DI2D2R2U4S[[2U9S3F3AEAB/6aB3E2V2/3m$4B:/4u$2/6kA/cwR4P2B2DI2FDA/bmAn^6A5F9CCCH8R^2/dsA2A$JJ2$APF3U6/x46M[3S9Y2K4GM2AB3B2E%BXP/4s3I4I/3mP/6aAB2AB2IA3FFa^2M5X2J2HAD2FXU3A)/c82FcA2N2A=2DB2#A/4s=BDD/gm)JAAABA$GA2C=DM3SC2NC3/bcS-2LF8C2U2Y4+Y3L2/dcI2L~+?D/bc2/cgOEV2A2;3+2E/ts/co2H3LU}I/142^FL3ZC3M-/d43U2Y/2w3BNNF2/fs2/ps~_R2CCCSSM4M2EIJF}AK2L:/2g5/6c7?/2wF6Z2DDKD/4e2/2w3I/4q/c8HB/6a/d0AE2G/6s2EB=D@A%2/geACaFGMIH2F2Y9A/42G|J!AI/42BE/822G/c8D2E/3uHD2/a0S2/2gCC5/0o/qgJ3BLF3I;2/hk:}$=EA/4aP)BDD2/4i/4s)/4aA2A2D2/bu2A2A4C!!3FF4H3SS2C!CC4FC2N.kSC^bK/e8LD+/a8/rkNF/2w[HA/4u=A?2IAAEA+D3I8!!CF4YNC2/2g/14SCCCC2FL5$AA/cg/a8JVDJ/4iBA2EA7/0w/20BAA/bm$A)2D2/4iP)ACD/bs|2/4a/4s2D2E/3uK3BGAD!@2AAA/46IWAIBA{I3SS!2!CCCYSCC3ZZ/202A/42V,A=UAJA)EAGO/5yJ/4s/42JH/3m.EA/4uFCA/6s^*B/cgLA3I%A2Z8ZFL:3/xcM4C2CCCCX/bmTP,PBEAAA/4qBA/3m/8sBSSCCCCCCN/20ONRANL2FU/dcHFR[~~,2I|A2O,2|SL2IZEL+C/0oC2CC2!4DM2I/0wF3!ZZZZ3[EC/0oCC2C2MHF2/bsF2;LNU2/d42C2SSCCC4I}C2}b$AFZ/5wZA)/4iA2/c8,2AA/4sBA/a0/3mA/guG/3mA/76DBADGE(IAA{NY2SDCLF2/a8YCJ3CSLCCSFCCLOC/e0CCF3DN-2U2YO|CCCN4UF4,5D3N2C2FFFF9EL/ci/2w/52JVAD/42TT2AG/bs@/ayABAAEB2Z/3eAEGJEAA+AEDZWAIA{ZZ6GU2/eoYHE2B2/cwCCCC4DRCCCCYY/dsLL+3N/e0FM2[LF/2gT2LFNF/bc2C/0oCCZCC!NCCCC[CCSSCC[DH3%DQD2H2U3CC3LCcC4N2?/e84B2MMN4/1w2CI2O5F/2wHI/e04HFFD3C3CJCF2C2X2C4|CC2CCCG3[FMFCC!C2E/cwFCCC/0w2U-F2FF|!A/a8DMAIDAU3E/62B)/6iDD/4qGH#K/iwADAB#H2(AAQAA]D/a8EJA;D/7e/bm/5q2FY3/g63!/2wLY6KC/gwVBUQMFDFCC2/2w2MY8I3U4N?C8YCCCC3/3u2);.I3J*HADE#AH/44G@^QFA]B/a8]Q/aqBAP/h4=./a0DBB}B]VAH2D2DAJC2/2wG/10U/e0YZF2LY_2JOY/2wFL2/4sOIA3(EAA#AHABD*G]GH#D/6kDIAED(WAA2J_G;DD2/bm/5wA8/0o/0w5CC!CCC/0o/0o/0o2U2NA2D!COK;A^E!/cwA/5qD2~JAB2/0oF:2DL+R3/4aHID{2A?HAFA/6cB%/44*(WI/5q/aqK/g6/62DKVD2P(#A/62HBAA*DA*OH(IDAE/6kG.|*/4iAD/a8W/14AB/c2PDEDA4LZC7EL6+H/4iIA{/7q2DHAABB*AAIAKBA/3mPHV,/aqE2A/42PGAKVGFB2)2N/cg2FF3S4/e8?3ZCN4CCCFMC3NU/7s2/cwZF/20/20/20/203N/2wCS2CJ2C/0w2CCNCCCN2ML2F2FLNN/c0[UYC/0wCC/20CS!2/20IL2IL2!N2UNLCCCC[CCM/bsH[YC/0w2MMUL+U+/0oA2FFFMC2I2CCCC2/0wCZCIFIF2A/jkE,FLU2L/7s/0oCC/0w!C!CF2FI!CC[FM2FF/20/203!FEJC/0oC/0wCCC/20/20DI2FFFCCB[|/fkJCC/14DLC/0oCC/0wCCJRFZLF!FFIFFL/ewW/cwF4HFW,FMQ_LLF2HJ2_3F2QAIN|Y3Y2CHFOJJTI3/1w2/0w-CCCCC-WO2N;U/2wE|2NNIDHUSCIA2/10CCLC/0wSCC/20MC2FFNFFSC/0wC/0oCC2CCCCCN_/2wDN+IKGAF;UO/c8ADIIBAB#/4iAE(/62(IW/3mGIE*DAB/4iAAN*JHR,J/6eD/4sA/6iAAH%P/6cD/6c/42E=@)2/4uWB{*OBDAEIAMBWA/3m:2/aqB/4iKAPV|A/42)/4iDH^6/ciA$/6c8S1p516/704/2s/9g2/7g4.2/7o2/4s2/gk5/6c3/dg7/3o3/9g/6s2/3w4/b8/8c2/5w/6c2#2K/304/703W2/44/44/6s3/4s2/903/hg2/go2/6c4/3w2/84/384/38/jg2/dg2/3w/4c/as2/ck2/go2V2/6c3/842/5w2V5/ac3/3g/8k2/h04/as3/985/442/h82/cs#4.2/bw2/4c2/bg3/8k2/30/7w2/5o3{3/3o3/3g/44/444/6s3/hg/8s2/4c2/6s3/gs/bc2{/bo5/8c2{4/g42/442.2/3g4/3o2*2/8c2/3o2/20/8c4/m83/bg2/5o4./c42/98/bo3/d8V/385V3V4/g45B2/2cV4.2/8c2/8c5k*4/90a/d0/9g6]3/8c5#4/ac2/6c3/6k5/8k3/f8/5w2/g41d0aAD9/cw3/c06/c21x/bo7B3/bmE1zA5B3}2A3GB2N2A3O1kK#2E5/bcbAA5@4]3@4P2/c0aA11D3A5A2/cccE2/5o1rDjAAAAAAAAAAAAABAAAAAAi^a(3BA1e^3A4G6*AbX1aA7N3A3GnE1bX4%3BJ5AAA/6cjD1aD2X7/c04A4B4HG19BvV3P2}5ABQ4(27/b02m5NM4C3NC3/bcS3A3D/c85#3U3/4s=2BDD/gm)JAAABAA)1iNcF1j|cL3!6CfC2/0ojC2CiA9N/0wC4F3FDSZ15CC3[aC6!C7/0w2F2F4FbN2ND2[d-3/2w5/2g4nAEH/c0@AA)AA/3mB./3mMIE*EAAO2GD(IABAA{@F/dsFFFF!/0wK/0wCFC1nfm/f4BB3GQHBBB3AB(2Gs#AIAAAAB@+/6a/gw/dsI2BBAAMHEBEO?AADDAGKX5HjDDX/c83AA3BBB3AE3BB/8cM2IHXX2JAl+X9GABR3Q2/9u6AAM9~bN2M4VHE2BAAA/9l/eg/egED(GB/bcX/7sQADJJ3H+5V3Q3Z3~XHB3L5MAA/8cH/52DDA/c8AAABJ3KdH5/84JKRA/9oM/9d(3BBHRAA^QX/70~9GHW|GMIIAEA/9tEARGKRW;}A|,G6A2D5DJBEB?V/9tABLKDA2W_GEKB3YAAUH./4m/7oPH2B4/c8KG5/9tHBA/8mVB3AAAAA2GG/cwMBBBG@_AEDBAAH/bs3P2WA/9tBABDHTGBMEDR(QA3B/bcHBBBAQJ5/bc3KV(/cg/bcQDAJABBBJW~EEO/5oHHG5AAIIM/44RE2BH;H2BBB/7s2WE:q+,3R3BAARI/h4TAAXARBA2/hkAJHHDJVJAAFGA^UAADMK8G/5qTGBBH/a8E/egJ~QJ2A/a2AL2@:/6qR/7sXE/cgADD/jcMEA/a2GPAEAB/deBJ/cg/cwDAF^WYQOEAAEDGHBG_^XBAAJILOABHB;ABAR/c0/c0BB/dc(OADVH/j4:GB~EAKJTM-WHBD/c8/a0XJAARG;F2/2w/2g2/2wFB6AGO-HGBGD^ABLE~^VJ/cg/coBGGXGJEA/v49EBIE/a2ZXHBGNHF?WBGAAIA-D^A?/k8GR_RXG|B4_}8BEjEEBB/52EEBH(-ARAB/7s_BB;/coEAlZDA_BWBGB^H/coBGaQXBAEBiWBDRAQ^ERGELJJBAA/c0ZA};KG:ABA:I3EA3EBAAW/gg(/a0BB??_DD2JQXHAE9AJJJ/cw/cwLA2cw6N5gquAcG3/d42A2E6A2Q2I14$7QA3DAA3+5ER=10D13I8G3EX5$4A5A7%9Ga/c07%A4$Q/6c2A3/e81uKK/fyE9%A2%6$A2G/cg2/fcx/dc1n/cw3/cwBuA/623/h22A6+%A%5OA2/4q2B1aBE7A2%%5P4#oAvA3+2%A2%3A2A/4qQ1q/ge2:8G2G2AQA3$2%6$A2GaAb/eghO4IkA2A7AAAAAAAAAA3A6A4A?3%3ADO2B2D3AAAAAAAB2AB%iAl/co16McA2P5D7A3%4$JA5:g8r:5B8A3+A%6AIQAqI1fMcA4A2GG4A%5/4qAA#a/eo31AAQ5A%2AW8A58/geB2/4s7W2A4OA3)=2A4/ds7Fg/dc3C9/dc9Nn/hy5*3B8P4A2AiF7/e814A2jFh=3/gu*bWA7O5/cw15=3A{GEe/622A3/bsAmFqF18B#5,4A2%3O2A2Au/ds5G5rxbNFDCFFCFCCL/0wFF3/0oFMNN2C2C!C!SgM3F,CC/0oC6CZ!6C6C6C6C2LMFZMHU2FC4FFE/0wCT2MI8D4!2M/0oACCCCCCCS!!ZC/0oC!CNNYZFCNFOLIMI2_2LIFKM2G2AH#BGEGA)IGOG]KAADAEEDDEDED;KKD2PIJAQ9MCCL|:G3A/4sAIDXKH/44GBDA)/44IB]BE/aqRBGB~H/5oP}/koG;DD/ge/5o%J2ID2LU~O/14/142/14M5CCC/20B/202LM[UIUCC/1wC2Y/bc6DNJZNMLCC2/a8ZCZ-Y3/20@NW6T3KCMF2EF3/0wCCC(2MIF2CD!!CCMCU3(2RN3YF3/cw3Y2FICCCCCCCCSYFF4M2U3TLMFF2M2C4C2C!S2L2/dc3FM,2M2:/5w2/haRH/4sABGG/6q2DG/c0@2GDDA/5wAIAEEB/a0[UGDB_J)2)2E2/g6K/cy%A2IB#DBDE#ADDAEH*-GDGB/6cAFAAB/4i/aq/a8AH~E)(/lkA;DJD2AIM/3m/4a/42U2F!ZI3CC1fqt8/3o/do3/bg7/448/go3/44/3wb((a/782.2/842:2*c/5o2.4/bg.3/902/gc4/702/5w2/4s2/bo2/bg/c49q7XXIIEH|X2#H/ds/d4/d4KT6--3W+AGAGDGGGIHH}3G/dkAQ/bsVKA/78BEA/a8MD/d4?P/eoV/4i/d4/d4BG;A2(GAEE]VTVI2/egE2IO2/78BBG6o4r*2/d86/7g{2/7s/7s{/8c6/784/7o5/702/702/443/8c/8c2/702V2.2]6/706/4s9/8kc/9w/2k7/2s4/3o7/as21exlrBB16ucowJKuA5/5w2O4/6c6Ji/5w3/6ki]6/5w4A3E18AE6KdJ9O5OcO2Q4EeOeKeK2AK8K7E3E2E9OcGaA2GsG8AAAc:8GB8E3TcOQ9D6EE3B9A9EbA2BK4JgG3BJ7A3J5JgG6EeA2EObB2A2B2K9J9W2J7A4K5JG4J5Q2T7O3A3A2K8]J9J2EiT4KaBcA4E9B3A6A3A7B8J1bQ2OB3B/5obA8B2BmQqK.J6KeQ4.9QK3Ae.5J3JEf.8J3Bw]6A5J5E9{aEA1p/6s5B2A5JK3BmFcA9J2AyA3B4J2B4]d.9BhA3@6JE2]v../5o.iAd/5o.2AJE1aBuJ2A3B7Ed?12A7B2A5+7E3/6qgEfAcA2A3/6yPPP4JvAuAB2.aBA7G7/a03-a/6a8A3dK2aNuA7_7A8Aq/6q2q.7Pi)4AAjB5~2J2G/6iA60B2/6i3D4~7A3EA27B1k=3G2B2,8G2A4BuFFMrA8QaA2fA2G8+2EBG3/6q17B8A15A9Aa/d48/bu1eA2B2A/6k8@6A=21AA7AQ9+g=rO5AA7/b62Ee.wJ4A1fA2/c227(4A6+5/8y6ks1BBB{2/5f2A4BDB/5fAA2O:/c8/c02W2B/5fAA6AB/5f4E{J2/72AB/co4/5nK2TAAAA2A3DHAJ/5fA2TAK]BKJ/5f2K2AABEH2/5aEAK2H2K2A2/6a2/5f3KDE2BBBJ2DJ2ABJ/5f2A/cgGB4BT2B/6vEAK2BG/cwB/66A2O2BEJ/6u3BBB2/6mA2BJEB2BB/53/532EBATB2B/5aA/cwTA/53EEQBBAOBA?BAJABDJGBAAT/5a/53BBA/cwBEB/coB2BGABAGJB2/53/4v2BDEBE~B/egBBBDEJAA[OGBBA2EATAAAI/6kKAAJB2AADABBQAOAAEBAAJAGB2BJB/a2IKBEAAA2AADBAAGEKKQBDHBAABEAAAB-BBGBD2AKAATAA/6qE:BAA2H-/7sBBADl?/cgAA+J2KH2AANN/6qEABH/dc/cgAJBHAB7yBBABKIEAA|ABAAJB2JDLKQQHgKEQBW2ABEEGAAAB3JABBDB/bc5AJAQKABIHBBhLAEABAKAAA:+45Dr/c0/c0(/6iALBAJAABB2BK6BBBEEDDBEAAB/5tA;_1jGJBQJBAAE/cg/coDDXRBJ1bAA@/a8/cgX/6sJBJ3BBi-3DDBVAA;_E/a8QBBGpV2IIEAXz(4E3BB^/c8;@EEBA@@1d?@BAEEQ3HI1k/dsTIIIHW?AA17IHAEA3Vz/5dB,/f4ZBEB/dkB/6stQGMBBBEAAA,ABDDJWRBBGTBDABHABB/c8EBE3;XiWB_B?HRH/a0QB?@/a8GD^BRH2Z2B2Qi+(/bcGD2BDBDGAA/igEBAAW/a0G/a013ABTM/a0/7sRGD-BB^GB2DRnFGB6;AEGRBBGAH2^JLOGGXBWBA/4v11VAJJQD/9mBB/7s/a0HHH/7sG^HBR4BE3AL_BB/hc?/bcJGGDH4A/cg/5aBkA3AADE/c12/bs3/5a5BB3EAJ2H/a0RDO^2HBR9B2B/c0DHGBBB(XBGD2GDGDHnAALJL_2=/a2BLDA/c0BT4AB2A/7sDMH2RBBBBKKB2ABGGRH7F4VB/7s_/30L(5L4L2/62BAABABAAjTvzrqDDDDDDDDDDDDDD9/hcEAD#/6sDA2SAAAD#A/7nIMOHDGEEEEF2LEA[FFNI/4s/4sAMEMTA/2s3UDBDDUDGBBABBJG2GE2L/3o/69DD2-P/52/42icsyH#A/5aG2GAAAG3A2DG2BAAO/4hAADAAA?BAAAGEJ9849AzE2rY27E9B9BQ9A7AEeA2AdAgE4AcAK3AgAK9bonG6AcA6A3A8A7A8A2A5A5A2A4A7A3AB7B8B7/5o9B5B2B4K5B2BiB5B7A2B6B3AbB6A2B2:7A2B6B7BlBkBn/5a9/5a2/5d9/5a6/5d/5a9/5aB3/5b2/5b7/5a4BB2P6BB/5acB6B3A2B3B4A4B6B3B2AHB2B4A6/5a3B4M3M4B9/5aB9/5a5BbB2/5a5/5a/5aB6BdB4/5a7BcM9E2B2EM7B6B5B7BaB9A2BbA]GB2B6]3AAAA2B7G4#2B2]2G3A2G6BB5G]3A3M2B]3B/5aE]6VV2B4##2BV4].4V3#5BBB3A9#2G2]G3B.2]3#3BBBV2G4BB{5#2{2]2VBG7O3]2B3{#2G4B4GBB5#2MBO2BB]{3B7B2#/5a2{]3BBO5B{3T5/706{B/5a6BaBMB2/ai2O3B5B6:3AA2D/5a4E{B2/3o5B2BM3/5d2O2E3BB3|3B3BA9J2)2A2BTAbEO9D3E2BOB3EBDB/5aB7{3BBBcawi*/8cE2LD2AAD]AUU2/4q:=*2P/6y*=-2M/7s/52**HH/7sTT3=JPPPPA2GVFH***IIIKG/6eBB2J4KKIHHHLDFFA2OAAAADM2FFVT~}|+RDHHB2GLIIHH@HFFBA}2/2w@D,BBAA2ABBDX2BBBBB~AMEQ4}}W~/a63K2F/a0/c0;/a0;}/a8_}A8BBDD7@/bs}~V(~~WW2BBBLIIAAAAAAI2KHHHG6FFFFHH/bc/a8$2HHHHHHH2JHJFBBBBHHHHHTLB-H/cgBB/a0/b0/b0/bc/d4/ig2/d4FHWIAAAAH/dc/dc/dk/dsBBBBBBHHBMH2F+?J@:/i0O9LIIIE)AWI/4i$/78E^TAEKIHDEAD/4i@HBH/co/4i[T2/f4/7g/d4~,/a0QQHAJAGW)(XA2AA/cgBA:GLB/d4HD/7sA)$A2H/dsKA/dk,D)/bs2HHA/a0$,HH*BVAFGTG)ADH2AV/c0QK-:/6aAKGJHJJJBED3/c8/co2JJJX/842/7s(+/7s--(=BB2BBAAAIAA/4i$AI/a02$/a0/a8/a8RVXKQKI)JOIIID:/7m/44/6u/7s/ds2|G##HHHH2HHH7GB2AEAAAAP$$P=)B2/4qL4/cg/dkL/a2/dc/dc/co/c0((GR/c0HAHHH$HHHD-G3AoAD2P$A4$XXXRX2TT/ewGG:3BAH4E2HQ3/f4QI4AA3PAA3.2-O2/793W:E5Z!/eo2D_,/7s7III/dkL_F/e8,/4q/6iOAK3I:E/ds,2/e83/cg3H3)KAI**A*2AJIB|/c0T5|T:/9eK6((R/8iR2/4qOH_3/51/78NF3/9a2J3@-A+ED^/cg/a0AO3/6qD)2NG16-_T1hGl$AD1e/7sD2ND2W+4;cQ/d44/a843rFFwFHdF9FFl/fklghp/7oi/5o/9g8/akv/ak";
+let ofiMap=null;
+function official(isbn){
+  if(!/^978\d{10}$/.test(isbn))return 0;
+  if(!ofiMap){ofiMap=new Map();let n=0;for(const m of OFI_DATA.matchAll(/([0-9a-z]*)(\/..|[^0-9a-z\/])/g)){n+=m[1]?parseInt(m[1],36):1;ofiMap.set(n,m[2][0]==="/"?parseInt(m[2].slice(1),36):OFI_PAGES[OFI_KEYS.indexOf(m[2])])}}
+  return ofiMap.get(+isbn.slice(3,12))||0;
+}
+
+/* =========================================================
+   Número de páginas: só números reais da edição
+   1) o número oficial da editora (tabela acima), pelo ISBN da obra ou do mesmo volume achado pelo nome;
+   2) o cadastro da edição nas livrarias (pelo ISBN ou, sem ele, pelo nome e volume);
+   3) nos mangás, a loja de usados, que descreve o exemplar que tem em mãos;
+   4) se os dois discordam, os outros volumes da série mostram qual número destoa;
+   5) Google Books, Open Library e CBL, pelo ISBN; 6) os outros nomes da mesma obra.
+   ========================================================= */
+const PGV=3;            // versão da busca: obras preenchidas pela busca antiga são conferidas de novo
 const DAYMS=864e5;
 const WEIGHT={martinsfontespaulista:3,livrariadavila:3,escariz:3,livrariascuritiba:2,google:2,ol:2,nome:2,cbl:1};
 const dayKey=()=>new Date().toISOString().slice(0,10);
@@ -849,28 +867,36 @@ function workOf(d,ani,net){
     for(const q of qs){
       const L=(await Promise.all(shops.flatMap(a=>pads.map(v=>ask(a,q+" "+v))))).flat().filter(x=>x.pages),H=L.filter(hit);
       abroad.push(...L.filter(x=>kin(x,true)?.vol===vol).map(x=>x.pages));
-      if(H.length){q0=q;const o=H.some(x=>!x.reprint)?H.filter(x=>!x.reprint):H;return{n:decidePages(o.map(x=>({src:x.shop,n:x.pages}))).n,ns:H.map(x=>x.pages),abroad}}
+      if(H.length){q0=q;const f=H.filter(x=>x.official),g=f.length?f:H,o=g.some(x=>!x.reprint)?g.filter(x=>!x.reprint):g;return{n:decidePages(o.map(x=>({src:x.shop,n:x.pages}))).n,ns:H.map(x=>x.pages),abroad,official:f.length>0}}
     }
     return{n:0,ns:[],abroad};
   };
   // x (cadastro) e r (segunda opinião) discordam, ou só existe x e ele é estranho: olha os outros volumes da série.
   // O número errado foge muito dos demais ou é o mesmo em todos (cadastro copiado).
-  const judge=async(x,r,fromUsed,abroad)=>{
+  const lists=async()=>{
     const [sa,sb]=await Promise.all([Promise.all(["livrariadavila","martinsfontespaulista"].map(a=>ask(a,q0,60))),ask(USED,q0,100)]);
-    const list=L=>{const M=new Map();for(const i of L){const t=kin(i);if(t?.vol&&!M.has(t.vol))M.set(t.vol,i.pages)}return[...M.values()]};
-    const a=list(sa.flat()),b=list(sb),both=[...a,...b],f=abroad.length?median(abroad):0;
-    const off=(n,L)=>L.length>3&&Math.abs(n-median(L))>median(L)*.3,rep=(n,L)=>L.filter(z=>Math.abs(z-n)<=2).length/L.length;
+    const list=(L,k)=>{const M=new Map();for(const i of L){const t=kin(i);if(t?.vol&&i[k]&&!M.has(t.vol))M.set(t.vol,i[k])}return[...M.values()]};
+    return{a:list(sa.flat(),"pages"),raw:list(sa.flat(),"raw"),o:list(sa.flat().filter(i=>i.official),"pages"),b:list(sb,"pages")};
+  };
+  const rep=(n,L)=>L.filter(z=>Math.abs(z-n)<=2).length/L.length;
+  // a loja repete o mesmo número em muitos volumes: pode ser um número padrão, e não o deste volume.
+  // Vale o que mais aparece nos números oficiais dos outros volumes; sem eles, só quando a loja repete em praticamente todos
+  const copied=async(x,r)=>{const {raw,o,b}=await lists();return raw.length>3&&(o.length>3?rep(x,raw)>=.5&&rep(r,o)>rep(x,o):rep(x,raw)>=.95&&rep(r,b)<=.5)};
+  const judge=async(x,r,fromUsed,abroad)=>{
+    const {a,raw,b}=await lists(),both=[...a,...b],f=abroad.length?median(abroad):0;
+    const off=(n,L)=>L.length>3&&Math.abs(n-median(L))>median(L)*.3;
     if(!r){const L=a.length>3?a:both;return off(x,L)&&f&&!off(f,L)?f:x}          // ninguém mais tem: o mesmo volume na edição original confirma ou corrige
     const ox=off(x,a),or=off(r,fromUsed?b:a);
     if(ox!==or)return f?(Math.abs(x-f)<=Math.abs(r-f)?x:r):ox?r:x;
     if(!fromUsed||Math.min(x,r)/Math.max(x,r)<.7)return x;                       // outro formato da mesma série: vale o cadastro desta edição
-    if(a.length>3&&b.length>3)return rep(x,a)-rep(r,b)>=.1?r:x;                  // o cadastro repete o mesmo número em muitos volumes: vale o do exemplar
+    if(raw.length>3&&b.length>3)return rep(x,raw)-rep(r,b)>=.1?r:x;                  // o cadastro repete o mesmo número em muitos volumes: vale o do exemplar
     return both.length>5&&Math.abs(r-median(both))<Math.abs(x-median(both))?r:x;
   };
-  return{names:[series,...(parts.length>1?parts.slice(0,3):[])],find,judge};
+  return{names:[series,...(parts.length>1?parts.slice(0,3):[])],find,judge,copied};
 }
 async function findPages(d,{bg=false}={}){
   const isbn=validIsbn(cleanIsbn(d.isbn))?to13(cleanIsbn(d.isbn)):"",manga=d.category==="manga",net={up:0};
+  const of=isbn&&official(isbn);if(of)return{n:of,src:["editora"],conf:"ok"};
   const sp=splitCase(d.series),forms=d.series&&norm(sp)!==norm(d.series)?[d,{...d,series:sp}]:[d];
   let works=forms.map(x=>workOf(x,null,net)).filter(Boolean),hitW=null,quiet=false;
   const search=async shops=>{const abroad=[];for(const w of works){const r=await w.find(shops);abroad.push(...r.abroad);if(r.n){hitW=w;return{...r,abroad}}}return{n:0,ns:[],abroad}};
@@ -878,8 +904,13 @@ async function findPages(d,{bg=false}={}){
   const [s,u]=await Promise.all([isbn?shopsByIsbn(isbn):null,manga?search([USED]):{n:0,ns:[],abroad:[]}]);
   let used=u,more=[];const odd=n=>n<150||n>300;                                        // fora do comum para um volume de mangá
   const weigh=async c=>{
-    const ok=c.filter(x=>used.ns.some(n=>alike(n,x.n)));if(ok.length)return{...decidePages(ok),conf:"ok"}; // as duas opiniões batem
-    const r=decidePages(c),w=hitW||works[0];
+    const w=hitW||works[0],ok=c.filter(x=>used.ns.some(n=>alike(n,x.n)));
+    if(ok.length){                                                                        // as duas opiniões batem
+      const r=decidePages(ok);
+      if(manga&&w&&!used.ns.some(n=>Math.abs(n-r.n)<=2)&&await w.copied(r.n,used.n))return{n:used.n,src:["nome"],conf:"ok"}; // parecidos, mas o da loja é número padrão
+      return{...r,conf:"ok"};
+    }
+    const r=decidePages(c);
     if(!manga||!w||!(used.n||odd(r.n)))return r;
     const other=used.n||c.find(x=>!alike(x.n,r.n))?.n||0,n=await w.judge(r.n,other,!!used.n,used.abroad);
     return n===r.n&&r.conf==="ok"&&!used.n?r:{n,src:n===r.n?r.src:["nome"],conf:"conflict"};
@@ -895,10 +926,11 @@ async function findPages(d,{bg=false}={}){
   // nenhuma fonte tem este ISBN (ou não há ISBN): a mesma obra pelo nome, volume, editora e edição
   let name=await search(SHOPS);
   if(!name.n&&d.category==="hq")used=await search([USED]);
-  if(!name.n&&!used.n&&manga){
+  if(!name.n&&manga){                                              // as livrarias podem usar outro nome da obra (original, inglês...)
     let ani=null;for(const q of [...new Set(works.flatMap(w=>w.names))]){const x=await anilist(q,bg);if(!x)quiet=true;if(x?.match){ani=x;break}}
-    if(ani){works=forms.map(x=>workOf(x,ani,net)).filter(Boolean);[name,used]=await Promise.all([search(SHOPS),search([USED])])}
+    if(ani){works=forms.map(x=>workOf(x,ani,net)).filter(Boolean);[name,used]=await Promise.all([search(SHOPS),used.n?used:search([USED])])}
   }
+  if(name.official)return{n:name.n,src:["editora"],conf:"ok"};
   if(name.n){const r=await weigh([{src:"nome",n:name.n},...more]);return r.conf==="one"?{...r,conf:"name"}:r}
   if(used.n)return{n:used.n,src:["nome"],conf:more.some(x=>alike(x.n,used.n))?"ok":"used"};
   if(more.length)return weigh(more);
@@ -926,11 +958,11 @@ async function applyPages(id,r){
   }
   if(old&&old!==r.n&&!est){
     // pode ter sido digitado pela pessoa: só troca se o app mesmo preencheu, ou se as fontes confirmam um número bem diferente
-    const mine=!b.pagesInfo&&!(r.conf==="ok"&&!alike(old,r.n))&&!(await oldAuto(b));
+    const mine=(!b.pagesInfo||b.pagesInfo.conf==="old")&&!(r.conf==="ok"&&!alike(old,r.n))&&!(await oldAuto(b));
     b=books.find(x=>x.id===id);if(!b||b.pagesInfo?.conf==="user"||(+b.pages||0)!==old)return""; // mudou enquanto conferia
-    if(mine||+b.page>r.n){await saveBook(keep());return""}
+    if(mine||(+b.page>r.n&&+b.page!==old)){await saveBook(keep());return""}
   }
-  await saveBook({...b,pages:r.n,pagesInfo:pagesInfoOf(r)});
+  await saveBook({...b,pages:r.n,...(old&&+b.page===old?{page:r.n}:{}),pagesInfo:pagesInfoOf(r)}); // quem já tinha chegado ao fim continua em 100%
   return old===r.n?"":old&&!est?"fix":"new";
 }
 let pagesRunning=false,pagesTimer=0,pagesTold=false;
